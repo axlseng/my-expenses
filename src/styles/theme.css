@@ -1,0 +1,100 @@
+/*
+ * Design tokens. Change colours, fonts, radii and spacing here to restyle the whole app.
+ */
+:root {
+  --bg: #111111;
+  --surface: #1d1d1d;
+  --surface-2: #222222;
+  --surface-3: #2a2a2a;
+  --outline: #333333;
+  --outline-strong: #383838;
+  --text: #f2f2f2;
+  --text-2: #aaaaaa;
+  --text-3: #7a7a7a;
+  --accent: #51836d; /* primary actions */
+  --accent-strong: #87bfa7; /* active controls, selection */
+  --accent-bg: #1f3329; /* selected tile background */
+  --danger: #d97777;
+  --warning: #d6b776;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --gap: 16px;
+  --page-pad: 18px;
+  --touch: 44px;
+  --nav-h: 64px;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-amount: 2.25rem;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dev-dist/
+*.log
+# Never commit personal data
+*_Backup_*.json
+Expenses_*.csv
+backups/

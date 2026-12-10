@@ -1,0 +1,108 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { getMeta } from '../src/db/meta';
+import { setClock } from '../src/lib/clock';
+import { archivePaymentMethod } from '../src/services/labels';
+import {
+  createTransaction,
+  deleteTransaction,
+  restoreTransaction,
+  updateTransaction,
+} from '../src/services/transactions';
+import { freshDb, sg } from './helpers';
+
+beforeEach(() => setClock(() => sg(2026, 12, 13, 13, 24)));
+afterEach(() => setClock(undefined));
+
+describe('creating expenses', () => {
+  it('logs S$8.50 Food with remarks as exactly one record', async () => {
+    const { db, cats, pms } = await freshDb();
+    const food = cats[0]!;
+    const r = await createTransaction(db, 'draft-1', {
+      amountCents: 850,
+      categoryId: food.id,
+      paymentMethodId: pms[0]!.id,
+      transactionDate: '2026-12-13',
+      remarks: '  Lunch ',
+    });
+    expect(r.status).toBe('created');
+    const all = await db.transactions.toArray();
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ amountCents: 850, remarks: 'Lunch', source: 'manual', loggedAt: sg(2026, 12, 13, 13, 24) });
+  });
+
+  it('double submit of the same draft stores only one record', async () => {
+    const { db, cats, pms } = await freshDb();
+    const input = { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' };
+    const results = await Promise.all([
+      createTransaction(db, 'same', input),
+      createTransaction(db, 'same', input),
+      createTransaction(db, 'same', input),
+    ]);
+    expect(await db.transactions.count()).toBe(1);
+    expect(results.filter((r) => r.status === 'created')).toHaveLength(1);
+  });
+
+  it.each([
+    [{ amountCents: 0 }, /more than/],
+    [{ amountCents: -5 }, /more than/],
+    [{ amountCents: 1.5 }, /more than/],
+    [{ amountCents: 10_000_000 }, /too large/],
+    [{ transactionDate: '2026-12-14' }, /future/],
+    [{ transactionDate: '2026-02-30' }, /valid date/],
+    [{ categoryId: 'nope' }, /category/],
+    [{ paymentMethodId: 'nope' }, /payment/],
+  ])('rejects invalid input %j', async (patch, msg) => {
+    const { db, cats, pms } = await freshDb();
+    const base = { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' };
+    await expect(createTransaction(db, 'x', { ...base, ...patch })).rejects.toThrow(msg);
+    expect(await db.transactions.count()).toBe(0);
+  });
+
+  it('rejects an archived payment method for new logs', async () => {
+    const { db, cats, pms } = await freshDb();
+    await archivePaymentMethod(db, pms[1]!.id);
+    await expect(
+      createTransaction(db, 'x', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', remarks: '' }),
+    ).rejects.toThrow(/archived/);
+  });
+
+  it('remembers the last used payment method and extends tracking start when back-dated', async () => {
+    const { db, cats, pms } = await freshDb();
+    await createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-11-20', remarks: '' });
+    expect(await getMeta(db, 'lastPaymentMethodId')).toBe(pms[1]!.id);
+    expect(await getMeta(db, 'trackingStartDate')).toBe('2026-11-20');
+  });
+});
+
+describe('editing and deleting', () => {
+  it('edit keeps the same id and original logging time', async () => {
+    const { db, cats, pms } = await freshDb();
+    await createTransaction(db, 't', { amountCents: 8000, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' });
+    setClock(() => sg(2026, 12, 14, 9, 0));
+    const u = await updateTransaction(db, 't', { amountCents: 2000, categoryId: cats[2]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-10', remarks: 'refund partly' });
+    expect(u.id).toBe('t');
+    expect(u.loggedAt).toBe(sg(2026, 12, 13, 13, 24));
+    expect(u.updatedAt).toBe(sg(2026, 12, 14, 9, 0));
+    expect(await db.transactions.count()).toBe(1);
+    expect((await db.transactions.get('t'))!.amountCents).toBe(2000);
+  });
+
+  it('keeps an already-assigned archived payment method when editing', async () => {
+    const { db, cats, pms } = await freshDb();
+    await createTransaction(db, 't', { amountCents: 500, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', remarks: '' });
+    await archivePaymentMethod(db, pms[1]!.id);
+    await expect(
+      updateTransaction(db, 't', { amountCents: 600, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', remarks: '' }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('delete then undo restores the exact record', async () => {
+    const { db, cats, pms } = await freshDb();
+    await createTransaction(db, 't', { amountCents: 850, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: 'Lunch' });
+    const before = await db.transactions.get('t');
+    const removed = await deleteTransaction(db, 't');
+    expect(await db.transactions.count()).toBe(0);
+    await restoreTransaction(db, removed);
+    expect(await db.transactions.get('t')).toEqual(before);
+  });
+});

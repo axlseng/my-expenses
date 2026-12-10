@@ -1,0 +1,77 @@
+# PROJECT_STATUS — My Expenses
+
+Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
+
+## Where things are
+- Source: this folder. A copy (without `node_modules`/`dist`) is kept in the project files at
+  `/mnt/project-files/my-expenses-app/`. GitHub repository: not created yet (planned for the Phase 2 test checkpoint).
+- Product spec: `/mnt/project-files/MASTER_BUILD_PROMPT.md`. Charlotte's answered decisions override it where they differ (see below).
+
+## Decisions from Charlotte that change the spec (answered 11 Dec 2026)
+1. After saving: opened from Home's Log Expense button → return to Home. Opened from the bottom Log tab → stay on a fresh, empty Log page. Undo toast in both cases.
+2. Transactions filters: Category and Payment are multi-select checkboxes (OR within a filter, AND across filters).
+3. All Months: bar breakdown opens by **press-and-hold**, sliding the finger scrubs between months (no plain tap). Breakdown card still has View Monthly Breakdown.
+4. Starter categories (in order): Food, Entertainment, Transport, Shopping. Starter payment methods: Credit Card, Cash. All fully editable/deletable (normal reference-safety rules).
+5. This Month list: percentage shown under the category name.
+6. Recurring name field required; Remarks pre-filled from it.
+7. Category emojis (not line icons).
+8. Keep all spec extras (Undo, Save as Favourite, archive, backup reminder, "also log this month", archived-reference warnings).
+9–11. PWA on GitHub Pages, public repo; Charlotte adds her own card names in the app.
+12. iPhone on iOS 27.2.1; Windows laptop available (not required).
+13. Test part by part: send a test link + short checklist after each main phase from Phase 2 on.
+14. Real logging starts only after the backup/restore checkpoint.
+15. Name "My Expenses". 16. Custom cartoon icon from her photo later. 17. Always Singapore time.
+18. Start fresh, no import. 19. Monthly recurring only. 20. No app lock.
+- Function first, beautify later. All visual tokens live in `src/styles/theme.css`.
+
+## Small defaults chosen
+- Max single amount S$99,999.99. No future dates for ordinary expenses. Delete uses immediate Undo.
+
+## Phase progress
+| Phase | Status | Notes |
+|---|---|---|
+| 1 Foundation | Done | Project, DB schema v1 (all stores), seed, date/money helpers, theme, nav, Home (live, empty states), Settings main list, Data & Backup counts, PWA manifest/icons/service worker, error screens |
+| 2 Core logging | Done (awaiting Charlotte's phone test) | Log (New Log; Favourites mode placeholder; Recurring checkbox comes in Phase 5), tiles + More popover, inline add category/payment, payment default/fallback, date picker (no future), Undo toast, Edit (same id/loggedAt, archived refs kept), Delete + Undo, Manage Categories (drag/keyboard/screen-reader reorder, Quick Access separator, archive/restore, delete or move-and-delete), Manage Payment Methods (same, delete blocked when used) |
+| 3 Home & This Month | Not started | Home already shows live total/top 3/recent 5 |
+| 4 All Months | Not started | |
+| 5 Recurring & favourites | Not started | Schema already has schedules/occurrences stores |
+| 6 Data & Backup | Not started | |
+| 7 Testing/refinement | Not started | |
+| 8 Deployment | Not started | |
+
+## Tech stack
+React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks live queries, vite-plugin-pwa 2 (Workbox, `prompt` update mode), Vitest 5 + fake-indexeddb, Playwright (global install) for mobile-viewport browser checks. Hash routing via a tiny custom router (`src/router.tsx`). Relative base `./` so any GitHub Pages sub-path works.
+
+## Key design points
+- DB name `my-expenses`; schema versions are append-only (`src/db/database.ts`). Seeding happens only in Dexie's `populate` event (brand-new DB), never on errors/upgrades/restore.
+- Open failures are classified (`src/db/open.ts`) and shown with Try again; never treated as empty data, no reset button.
+- Money is integer cents (`src/lib/money.ts`). Dates use Singapore calendar via Intl (`src/lib/dates.ts`); `src/lib/clock.ts` is injectable for tests.
+- Transaction id is meant to be generated per draft so a double-submit hits the primary-key constraint (storage-level duplicate prevention). Recurring occurrences also have a unique `occurrenceKey` index.
+
+## Commands (run in this folder)
+- `npm install` — install dependencies (lockfile pinned)
+- `npm test` — unit/integration tests
+- `npm run build` — type-check + production build into `dist/`
+- `./scripts/serve-local.sh` then `http-server -p 4173 /tmp/site` — serve the build under /my-expenses/
+- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots` — mobile-viewport browser checks
+- `./scripts/sync-to-project-files.sh` — copy source to the project files folder
+
+## Latest results (11 Dec 2026, Phase 2)
+- `npm test`: 71/71 passed (adds create/double-submit/validation/edit/delete-undo, category & payment add/duplicate/reorder/archive/restore/delete/move-and-delete).
+- `tests-e2e/phase2.mjs` (Chrome, iPhone SE viewport): 35/35 checks passed, no console errors. Covers spec A (log 8.50 Food Lunch, Undo restores draft, double tap = 1 record, Home return, inline add keeps draft, More selection saves real category, invalid amounts, edit same id/loggedAt, delete+Undo exact record) and B (drag 6th→3rd updates grid and persists, move & delete keeps expenses, archived last-used method falls back visibly).
+- Deploy workflow added: `.github/workflows/deploy.yml` (not yet run; no repo yet).
+
+## Earlier results (Phase 1)
+- `npm test`: 48/48 passed (money parsing/formatting, Singapore dates incl. spec's 13 Dec rolling-label case, leap years, DB seed-once, duplicate-id and occurrence-key rejection, error classification).
+- `npm run build`: passed; 16 precached files (~448 KB).
+- Browser check (Chrome, iPhone 13 viewport, served under `/my-expenses/`): Home S$0.00 with empty states, Settings has exactly 5 items, month navigation + next disabled at current month, deep-link reload works, service worker controls page, **offline cold launch works**, seeded categories present offline, no console errors.
+- Not yet tested on a real iPhone.
+
+## Known limitations / to do
+- Placeholder screens remain for Transactions list, This Month chart, All Months, recurring, favourites, backup (later phases).
+- Log → Favourites shows a placeholder; Recurring (Monthly) checkbox and Save as Favourite come in Phase 5.
+- Edit Expense "discard changes?" uses the browser's native confirm; iPhone back-swipe is not intercepted.
+- `npm audit` reports moderate issues in build-only tooling (workbox-build/minimatch); nothing shipped to the phone.
+
+## Deviations from the brief
+- See Charlotte's decisions above (1, 2, 3, 4 change spec behaviour by her choice).
