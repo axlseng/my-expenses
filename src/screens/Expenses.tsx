@@ -5,7 +5,7 @@ import { MonthNav } from '../components/MonthNav';
 import { ChevronRight } from '../components/icons';
 import { yearMonthOf } from '../lib/dates';
 import { formatCents } from '../lib/money';
-import { navigate, useLocation } from '../router';
+import { navigate, useLocation, type NavTransition } from '../router';
 import { formatPercent, monthTransactions, summarise } from '../services/analytics';
 import { useDb, useToday } from '../state/AppContext';
 import { UNKNOWN_CATEGORY, useLookups } from '../state/lookups';
@@ -21,11 +21,11 @@ export function Expenses() {
   const view = query.get('view') === 'all' ? 'all' : 'month';
   const summary = useLiveQuery(async () => summarise(await monthTransactions(db, ym)), [db, ym]);
 
-  const go = (params: { month?: string; view?: string }) => {
+  const go = (params: { month?: string; view?: string }, transition: NavTransition = 'fade') => {
     const p = new URLSearchParams();
     p.set('month', params.month ?? ym);
     if ((params.view ?? view) === 'all') p.set('view', 'all');
-    navigate(`/expenses?${p.toString()}`, { replace: true });
+    navigate(`/expenses?${p.toString()}`, { replace: true, transition });
   };
 
   return (
@@ -45,7 +45,7 @@ export function Expenses() {
         <p className="placeholder-note">The month comparison chart is built in Phase 4.</p>
       ) : (
         <>
-          <MonthNav month={ym} current={current} onChange={(m) => go({ month: m })} />
+          <MonthNav month={ym} current={current} onChange={(m, t) => go({ month: m }, t)} />
           <div className="doughnut-wrap">
             <Doughnut
               total={summary?.total ?? 0}

@@ -16,6 +16,19 @@ const count = () => page.evaluate(() => new Promise((res) => {
 }));
 const check = (name, cond) => log(cond ? 'PASS' : 'FAIL', name);
 
+// Press and hold a row (~0.8 s) like a finger would.
+const hold = async (sel) => {
+  // Wait for any screen slide to finish (touches during the 0.2 s slide don't reach the page).
+  await page.waitForFunction(() => !document.documentElement.dataset.nav);
+  await page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(100);
+  const box = await page.locator(sel).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+};
+
 await page.goto(BASE);
 await page.waitForSelector('text=Total spent this month');
 
@@ -140,7 +153,7 @@ await page.fill('.amount-input', '');
 await page.click('nav >> text=Home');
 await page.waitForSelector('text=Recent Expenses');
 log('home total:', await page.innerText('.total-card .amount'));
-await page.click('.tx-row:has-text("39.90")');
+await hold('.tx-row:has-text("39.90")');
 await page.waitForSelector('text=Edit Expense');
 check('edit shows time field', !!(await page.waitForSelector('input[type="time"]', { state: 'attached', timeout: 3000 }).catch(() => null)));
 await page.screenshot({ path: `${out}/p2-edit.png`, fullPage: true });
@@ -155,7 +168,7 @@ check('edit changed amount', after.amountCents === 2000);
 log('home total after edit:', await page.innerText('.total-card .amount'));
 
 // --- Delete with Undo
-await page.click('.tx-row:has-text("20.00")');
+await hold('.tx-row:has-text("20.00")');
 await page.waitForSelector('text=Edit Expense');
 await page.click('button.header-danger');
 await page.click('.sheet >> button:has-text("Delete Expense")');
@@ -173,6 +186,7 @@ await page.waitForSelector('text=Quick Access');
 await page.screenshot({ path: `${out}/p2-manage-cats.png`, fullPage: true });
 const names = () => page.$$eval('.reorder-row .label-name', (els) => els.map((e) => e.textContent));
 log('before:', await names());
+await page.waitForFunction(() => !document.documentElement.dataset.nav);
 await page.evaluate(() => document.querySelectorAll('.drag-handle')[5].scrollIntoView({ block: 'center' }));
 const handles = await page.$$('.drag-handle');
 const h6 = await handles[5].boundingBox();

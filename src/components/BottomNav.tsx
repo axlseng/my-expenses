@@ -19,6 +19,7 @@ export function BottomNav() {
             <li key={to}>
               <Link
                 to={to}
+                transition="fade"
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon />

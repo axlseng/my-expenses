@@ -11,7 +11,7 @@ import { SubpageHeader } from '../components/SubpageHeader';
 import { ChevronDown } from '../components/icons';
 import { formatDDMMYYYY, formatYearMonth, yearMonthOf, type YearMonth } from '../lib/dates';
 import { formatCents } from '../lib/money';
-import { navigate, useLocation } from '../router';
+import { navigate, useLocation, type NavTransition } from '../router';
 import { monthTransactions } from '../services/analytics';
 import {
   applyFilters,
@@ -43,11 +43,11 @@ export function Transactions() {
 
   const rows = useLiveQuery(() => monthTransactions(db, ym), [db, ym]);
 
-  const write = (f: Filters, month: YearMonth = ym) => {
+  const write = (f: Filters, month: YearMonth = ym, transition: NavTransition = 'none') => {
     const p = new URLSearchParams();
     p.set('month', month);
     filtersToParams(f, p);
-    navigate(`/transactions?${p.toString()}`, { replace: true, force: true });
+    navigate(`/transactions?${p.toString()}`, { replace: true, force: true, transition });
   };
 
   // Debounce search into the address.
@@ -87,7 +87,7 @@ export function Transactions() {
   return (
     <main className="page">
       <SubpageHeader title="Transactions" fallback={`/expenses?month=${ym}`} />
-      <MonthNav month={ym} current={current} onChange={(m) => write({ ...filters, search }, m)} />
+      <MonthNav month={ym} current={current} onChange={(m, t) => write({ ...filters, search }, m, t)} />
 
       <div className="search-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

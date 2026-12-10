@@ -14,6 +14,19 @@ const fits = async (name) => {
   const m = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
   check(`${name} fits (${m.sh} <= ${m.ih})`, m.sh <= m.ih);
 };
+// Press and hold a row (~0.8 s) like a finger would.
+const hold = async (sel) => {
+  // Wait for any screen slide to finish (touches during the 0.2 s slide don't reach the page).
+  await page.waitForFunction(() => !document.documentElement.dataset.nav);
+  await page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(100);
+  const box = await page.locator(sel).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+};
+
 await page.goto(BASE);
 await page.waitForSelector('text=Total spent this month');
 // Seed realistic data directly through the app's own UI flows is slow; write to IndexedDB instead.
@@ -68,7 +81,7 @@ await fits('Log with More list open');
 await page.mouse.click(5, 5);
 
 await page.click('nav >> text=Home');
-await page.click('.tx-row >> nth=0');
+await hold('.tx-row');
 await page.waitForSelector('text=Edit Expense');
 await page.screenshot({ path: `${out}/fit-edit.png` });
 await fits('Edit Expense');

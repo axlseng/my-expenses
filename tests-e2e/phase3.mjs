@@ -13,6 +13,19 @@ page.on('dialog', (d) => d.accept());
 const check = (n, c) => console.log(c ? 'PASS' : 'FAIL', n);
 const total = () => page.innerText('.total-strip .amount');
 
+// Press and hold a row (~0.8 s) like a finger would.
+const hold = async (sel) => {
+  // Wait for any screen slide to finish (touches during the 0.2 s slide don't reach the page).
+  await page.waitForFunction(() => !document.documentElement.dataset.nav);
+  await page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(100);
+  const box = await page.locator(sel).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+};
+
 await page.goto(BASE);
 await page.waitForSelector('text=Total spent this month');
 await page.evaluate(async () => {
@@ -39,6 +52,12 @@ await page.evaluate(async () => {
 await page.reload();
 await page.waitForSelector('.tx-row');
 
+// Screen changes use a View Transition (slide) when supported.
+await page.evaluate(() => {
+  window.__vt = [];
+  const orig = document.startViewTransition?.bind(document);
+  if (orig) document.startViewTransition = (cb) => { window.__vt.push(document.documentElement.dataset.nav); return orig(cb); };
+});
 // Home → Expenses
 await page.click('nav >> text=Expenses');
 await page.waitForSelector('.doughnut');
@@ -52,6 +71,9 @@ await page.screenshot({ path: `${out}/p3-expenses.png` });
 // Category list for Food
 await page.click('.cat-row:has-text("Food")');
 await page.waitForSelector('.summary-card');
+const vt = await page.evaluate(() => window.__vt);
+console.log('transitions', vt);
+check('tab switch fades, opening a category slides forward', vt[0] === 'fade' && vt[1] === 'forward');
 const food = await page.innerText('main');
 check('Food month total 49.80', food.includes('S$49.80'));
 check('Food list has 5 rows', (await page.$$('.tx-row')).length === 5);
@@ -110,9 +132,25 @@ await page.click('.sheet >> text=Apply');
 await page.waitForTimeout(200);
 check('… on 8 Dec = 12.50', (await total()) === 'S$12.50');
 
-// Edit that row, change amount, come back: filters kept
+// A quick tap only shows the hint; holding opens Edit.
 await page.click('.tx-row');
+check('tap shows hold hint', !!(await page.waitForSelector('text=Press and hold to edit', { timeout: 2000 }).catch(() => null)));
+check('tap does not open edit', !(await page.$('text=Save Changes')));
+// Scrolling-like movement cancels the hold.
+{
+  const box = await page.locator('.tx-row').first().boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 50, box.y + 60, { steps: 4 });
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  check('moving finger cancels hold', !(await page.$('text=Save Changes')));
+}
+// Edit that row, change amount, come back: filters kept
+await hold('.tx-row');
 await page.waitForSelector('text=Save Changes');
+check('haptic switch present (iPhone path) or vibrate used', await page.evaluate(() => typeof navigator.vibrate === 'function' || !!document.querySelector('#haptic-tick input[switch]')));
+check('release click did not hit Edit page (still unchanged)', (await page.inputValue('.amount-input')) === '12.50');
 await page.fill('.amount-input', '13');
 await page.click('text=Save Changes');
 await page.waitForSelector('.total-strip');
@@ -140,6 +178,7 @@ check('cleared again', (await total()) === 'S$107.40' && (await page.inputValue(
 await page.click('button[aria-label="Previous month"]');
 await page.waitForTimeout(300);
 check('November total 99.99', (await total()) === 'S$99.99');
+check('previous month slides back', (await page.evaluate(() => window.__vt.at(-1))) === 'back');
 check('next enabled in Nov', !(await page.isDisabled('button[aria-label="Next month"]')));
 await page.click('button[aria-label="Next month"]');
 await page.waitForTimeout(300);

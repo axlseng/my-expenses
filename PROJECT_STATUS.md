@@ -60,6 +60,12 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `fit.mjs` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
 
+## Feel tweaks after Phase 3 (11 Dec 2026, Charlotte's request)
+- Transactions open for editing only by **press and hold (0.6 s)** on Home, category lists and Transactions. A quick tap shows "Press and hold to edit"; moving the finger (scrolling) cancels; keyboard/screen-reader activation still opens directly. The click from lifting the finger is swallowed so it can't press anything on the Edit screen.
+- **Haptic tick** on release (`src/lib/haptics.ts`): iPhone Safari has no vibration API; the only known way is toggling a hidden native switch (`<input type=checkbox switch>`) during a user gesture. Reports say Apple restricted this in iOS 26.5+, so it may not buzz on iOS 27. Untested on a real iPhone.
+- **Subtle slides** between screens via the View Transitions API (iOS 18+): forward = new screen slides in ~40px from the right with a fade (0.24 s), back = from the left, month arrows slide in their direction, bottom tabs cross-fade, bottom bar stays still. Off when the phone's Reduce Motion is on. New screens open at the top; Back returns to the previous scroll position.
+- Checks: `npm test` 86/86; phase2 43/43, phase3 34/34 (adds tap-hint, hold, move-cancels, swallowed release click, transition directions), fit 9/9.
+
 ## Phase 3 results (10 Dec 2026)
 - `npm test` 86/86 (adds summary/percent maths, filters, search, day grouping, URL round trip).
 - `tests-e2e/phase3.mjs` (iPhone 15 Pro Max viewport): 28/28. Spec C sample 7-9 Dec: total S$106.90, day totals 16.20/52.40/38.30, Food + Lady's Card = S$39.50, multi-select OR, specific date, edit keeps filters, search remarks/amount, no-match/clear, month arrows, empty month.

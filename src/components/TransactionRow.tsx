@@ -9,7 +9,9 @@ import { formatPurchaseDateTime, type DateOnly } from '../lib/dates';
 import { effectiveTime } from '../services/transactions';
 import { formatCents } from '../lib/money';
 import { UNKNOWN_CATEGORY, UNKNOWN_PAYMENT, type Lookups } from '../state/lookups';
+import { showToast } from '../ui/Toast';
 import { SmallRepeatIcon } from './icons';
+import { useLongPress } from './useLongPress';
 
 export function TransactionRow(props: {
   tx: Transaction;
@@ -18,6 +20,10 @@ export function TransactionRow(props: {
   onOpen: (tx: Transaction) => void;
 }) {
   const { tx, lookups, today } = props;
+  const { pressing, handlers } = useLongPress(
+    () => props.onOpen(tx),
+    () => showToast({ message: 'Press and hold to edit', durationMs: 1800 }),
+  );
   const cat = lookups.categories.get(tx.categoryId) ?? UNKNOWN_CATEGORY;
   const pm = lookups.paymentMethods.get(tx.paymentMethodId) ?? UNKNOWN_PAYMENT;
   const remarks = tx.remarks.trim();
@@ -25,9 +31,9 @@ export function TransactionRow(props: {
   const amount = formatCents(tx.amountCents);
   const label = `${cat.name}${remarks ? `, ${remarks}` : ''}, ${amount}, ${when}, ${pm.name}${
     tx.source === 'recurring' ? ', recurring' : ''
-  }. Tap to edit.`;
+  }. Activate to edit.`;
   return (
-    <button type="button" className="tx-row" onClick={() => props.onOpen(tx)} aria-label={label}>
+    <button type="button" className={`tx-row${pressing ? ' pressing' : ''}`} {...handlers} aria-label={label}>
       <span className="tx-emoji" aria-hidden="true">
         {cat.emoji || '•'}
       </span>

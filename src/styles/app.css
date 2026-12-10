@@ -1497,3 +1497,86 @@ button.cat-bar-row {
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
+
+/* ---------- Press-and-hold rows ---------- */
+.tx-row {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+.tx-row.pressing {
+  background-color: #1f1f1f;
+  transform: scale(0.985);
+  transition:
+    background-color 0.6s ease,
+    transform 0.6s ease;
+}
+
+/* ---------- Screen transitions (View Transitions API, iOS 18+) ---------- */
+.bottom-nav {
+  view-transition-name: bottom-nav;
+}
+.toast {
+  view-transition-name: toast;
+}
+::view-transition-group(bottom-nav),
+::view-transition-old(bottom-nav),
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html[data-nav='forward']::view-transition-old(root) {
+  animation-name: vt-out-left;
+}
+html[data-nav='forward']::view-transition-new(root) {
+  animation-name: vt-in-right;
+}
+html[data-nav='back']::view-transition-old(root) {
+  animation-name: vt-out-right;
+}
+html[data-nav='back']::view-transition-new(root) {
+  animation-name: vt-in-left;
+}
+html[data-nav='fade']::view-transition-old(root),
+html[data-nav='fade']::view-transition-new(root) {
+  animation-duration: 0.16s;
+}
+@keyframes vt-out-left {
+  to {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+}
+@keyframes vt-in-right {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes vt-out-right {
+  to {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes vt-in-left {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
