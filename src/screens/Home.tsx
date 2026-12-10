@@ -62,7 +62,12 @@ export function Home() {
           // Bars are relative to the largest category (largest = full width).
           const pct = largest > 0 ? (cents / largest) * 100 : 0;
           return (
-            <div className="cat-bar-row" key={catId}>
+            <button
+              type="button"
+              className="cat-bar-row"
+              key={catId}
+              onClick={() => navigate(`/expenses/category?cat=${encodeURIComponent(catId)}&month=${ym}`)}
+            >
               <div className="top">
                 <span className="name">
                   <span aria-hidden="true">{cat.emoji}</span> {cat.name}
@@ -72,7 +77,7 @@ export function Home() {
               <div className="bar-track" aria-hidden="true">
                 <div className="bar-fill" style={{ width: `${pct}%`, background: cat.colour }} />
               </div>
-            </div>
+            </button>
           );
         })}
       </section>

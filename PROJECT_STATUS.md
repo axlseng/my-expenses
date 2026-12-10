@@ -35,8 +35,8 @@ Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 Foundation | Done | Project, DB schema v1 (all stores), seed, date/money helpers, theme, nav, Home (live, empty states), Settings main list, Data & Backup counts, PWA manifest/icons/service worker, error screens |
-| 2 Core logging | Done (awaiting Charlotte's phone test) | Log (New Log; Favourites mode placeholder; Recurring checkbox comes in Phase 5), tiles + More popover, inline add category/payment, payment default/fallback, date picker (no future), Undo toast, Edit (same id/loggedAt, archived refs kept), Delete + Undo, Manage Categories (drag/keyboard/screen-reader reorder, Quick Access separator, archive/restore, delete or move-and-delete), Manage Payment Methods (same, delete blocked when used) |
-| 3 Home & This Month | Not started | Home already shows live total/top 3/recent 5 |
+| 2 Core logging | Done (Charlotte tested on her phone, OK) | Log (New Log; Favourites mode placeholder; Recurring checkbox comes in Phase 5), tiles + More popover, inline add category/payment, payment default/fallback, date picker (no future), Undo toast, Edit (same id/loggedAt, archived refs kept), Delete + Undo, Manage Categories (drag/keyboard/screen-reader reorder, Quick Access separator, archive/restore, delete or move-and-delete), Manage Payment Methods (same, delete blocked when used) |
+| 3 Home & This Month | Done (awaiting Charlotte's phone test) | Home live total/top 3/recent 5 (top-3 rows open the category list); This Month doughnut, month arrows, category rows with % under the name; category transaction list with summary card; Transactions: search (category, remarks, payment, amount), multi-select Category and Payment filters (OR within, AND across), Date filter (all/today/yesterday/last 7/specific/range), filtered vs month total, day groups with subtotals newest first, no-match + Clear filters, filters kept in the address so they survive editing |
 | 4 All Months | Not started | |
 | 5 Recurring & favourites | Not started | Schema already has schedules/occurrences stores |
 | 6 Data & Backup | Not started | |
@@ -57,8 +57,13 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `npm test` — unit/integration tests
 - `npm run build` — type-check + production build into `dist/`
 - `./scripts/serve-local.sh` then `http-server -p 4173 /tmp/site` — serve the build under /my-expenses/
-- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots` — mobile-viewport browser checks
+- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `fit.mjs` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
+
+## Phase 3 results (10 Dec 2026)
+- `npm test` 86/86 (adds summary/percent maths, filters, search, day grouping, URL round trip).
+- `tests-e2e/phase3.mjs` (iPhone 15 Pro Max viewport): 28/28. Spec C sample 7-9 Dec: total S$106.90, day totals 16.20/52.40/38.30, Food + Lady's Card = S$39.50, multi-select OR, specific date, edit keeps filters, search remarks/amount, no-match/clear, month arrows, empty month.
+- Regression: phase2 e2e 43/43 (the "toast shown" check is timing-sensitive and failed once in 4 runs under load); fit.mjs all pass at 839px.
 
 ## Round 2 fixes (11 Dec 2026)
 - `npm test` 76/76; `tests-e2e/phase2.mjs` 43/43; `tests-e2e/fit.mjs` all pass at 839px and 820px.
@@ -79,7 +84,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - Not yet tested on a real iPhone.
 
 ## Known limitations / to do
-- Placeholder screens remain for Transactions list, This Month chart, All Months, recurring, favourites, backup (later phases).
+- Placeholder screens remain for All Months, recurring, favourites, backup (later phases).
 - Log → Favourites shows a placeholder; Recurring (Monthly) checkbox and Save as Favourite come in Phase 5.
 - Edit Expense "discard changes?" uses the browser's native confirm; iPhone back-swipe is not intercepted.
 - `npm audit` reports moderate issues in build-only tooling (workbox-build/minimatch); nothing shipped to the phone.

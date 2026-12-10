@@ -1,21 +1,25 @@
+/** Expenses tab: "This Month" (doughnut + categories) and "All Months" (Phase 4). */
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight } from '../components/icons';
-import { addMonths, formatYearMonth, isValidYearMonth, yearMonthOf } from '../lib/dates';
+import { Doughnut } from '../components/Doughnut';
+import { MonthNav } from '../components/MonthNav';
+import { ChevronRight } from '../components/icons';
+import { yearMonthOf } from '../lib/dates';
 import { formatCents } from '../lib/money';
-import { monthTotalCents } from '../db/queries';
 import { navigate, useLocation } from '../router';
+import { formatPercent, monthTransactions, summarise } from '../services/analytics';
 import { useDb, useToday } from '../state/AppContext';
+import { UNKNOWN_CATEGORY, useLookups } from '../state/lookups';
+import { monthFromQuery } from '../state/monthParam';
 
-/** Expenses tab shell. The doughnut, category list and All Months arrive in Phases 3–4. */
 export function Expenses() {
   const db = useDb();
   const today = useToday();
   const { query } = useLocation();
+  const lookups = useLookups();
   const current = yearMonthOf(today);
-  const requested = query.get('month');
-  const ym = requested && isValidYearMonth(requested) && requested <= current ? requested : current;
+  const ym = monthFromQuery(query, today);
   const view = query.get('view') === 'all' ? 'all' : 'month';
-  const total = useLiveQuery(() => monthTotalCents(db, ym), [db, ym]);
+  const summary = useLiveQuery(async () => summarise(await monthTransactions(db, ym)), [db, ym]);
 
   const go = (params: { month?: string; view?: string }) => {
     const p = new URLSearchParams();
@@ -26,7 +30,7 @@ export function Expenses() {
 
   return (
     <main className="page">
-      <h1 className="page-title" style={{ marginBottom: 14 }}>
+      <h1 className="page-title" style={{ marginBottom: 10 }}>
         Expenses
       </h1>
       <div className="segmented" role="group" aria-label="Range">
@@ -37,35 +41,57 @@ export function Expenses() {
           All Months
         </button>
       </div>
-      {view === 'month' ? (
-        <>
-          <div className="month-nav">
-            <button type="button" className="icon-btn" aria-label="Previous month" onClick={() => go({ month: addMonths(ym, -1) })}>
-              <ChevronLeft />
-            </button>
-            <span className="label">{formatYearMonth(ym)}</span>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Next month"
-              disabled={ym >= current}
-              onClick={() => go({ month: addMonths(ym, 1) })}
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
-          <div className="card" style={{ textAlign: 'center' }}>
-            <div className="placeholder-note">Total expenses</div>
-            <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 750, marginTop: 4 }}>
-              {total === undefined ? '…' : formatCents(total)}
-            </div>
-          </div>
-          <p className="placeholder-note" style={{ marginTop: 16 }}>
-            The doughnut chart and category breakdown are built in Phase 3.
-          </p>
-        </>
-      ) : (
+      {view === 'all' ? (
         <p className="placeholder-note">The month comparison chart is built in Phase 4.</p>
+      ) : (
+        <>
+          <MonthNav month={ym} current={current} onChange={(m) => go({ month: m })} />
+          <div className="doughnut-wrap">
+            <Doughnut
+              total={summary?.total ?? 0}
+              segments={(summary?.categories ?? []).map((c) => {
+                const cat = lookups.categories.get(c.categoryId) ?? UNKNOWN_CATEGORY;
+                return { key: c.categoryId, cents: c.cents, colour: cat.colour, label: cat.name };
+              })}
+            />
+          </div>
+          <section aria-labelledby="cat-head">
+            <div className="section-head">
+              <h2 id="cat-head">Categories</h2>
+            </div>
+            {summary && summary.categories.length === 0 && <div className="empty">No expenses recorded this month</div>}
+            <ul className="plain-list">
+              {summary?.categories.map((c) => {
+                const cat = lookups.categories.get(c.categoryId) ?? UNKNOWN_CATEGORY;
+                return (
+                  <li key={c.categoryId}>
+                    <button
+                      type="button"
+                      className="cat-row"
+                      onClick={() => navigate(`/expenses/category?cat=${encodeURIComponent(c.categoryId)}&month=${ym}`)}
+                    >
+                      <span className="cat-row-emoji" aria-hidden="true">
+                        {cat.emoji}
+                        <span className="dot cat-row-dot" style={{ background: cat.colour }} />
+                      </span>
+                      <span className="cat-row-main">
+                        <span className="cat-row-name">{cat.name}</span>
+                        <span className="cat-row-pct">{formatPercent(c.percent)} of total</span>
+                      </span>
+                      <span className="cat-row-amt">{formatCents(c.cents)}</span>
+                      <ChevronRight className="chev" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <div className="form-actions">
+            <button type="button" className="btn btn-secondary" onClick={() => navigate(`/transactions?month=${ym}`)}>
+              View All Transactions
+            </button>
+          </div>
+        </>
       )}
     </main>
   );

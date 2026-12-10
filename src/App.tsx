@@ -7,6 +7,8 @@ import { openDatabase, requestPersistentStorage, type DbError, type PersistState
 import { useLocation } from './router';
 import { DataBackup } from './screens/DataBackup';
 import { Expenses } from './screens/Expenses';
+import { Transactions } from './screens/Transactions';
+import { CategoryTransactions } from './screens/CategoryTransactions';
 import { Home } from './screens/Home';
 import { Placeholder } from './screens/Placeholder';
 import { Settings } from './screens/Settings';
@@ -32,7 +34,8 @@ function Routes() {
     const id = decodeURIComponent(path.slice('/edit/'.length));
     return <EditExpense key={id} id={id} />;
   }
-  if (path === '/transactions') return <Placeholder title="Transactions" fallback="/expenses" phase={3} />;
+  if (path === '/transactions') return <Transactions />;
+  if (path === '/expenses/category') return <CategoryTransactions />;
   if (path === '/settings') return <Settings />;
   if (path === '/settings/categories') return <ManageCategories />;
   if (path === '/settings/categories/archived') return <ArchivedCategories />;
