@@ -22,6 +22,8 @@ Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 14. Real logging starts only after the backup/restore checkpoint.
 15. Name "My Expenses". 16. Custom cartoon icon from her photo later. 17. Always Singapore time.
 18. Start fresh, no import. 19. Monthly recurring only. 20. No app lock.
+- (Feedback 11 Dec) Transaction rows show the **purchase** date and time, not the logging time. New logs for today use the save time automatically; back-dated logs require a Time; Edit always shows Time. Stored as `transactionTime` ('HH:MM'); Home Recent is still ordered by logging time. Edit shows "Logged …" underneath.
+- (Feedback 11 Dec) All native <select> pickers replaced by a dark custom Dropdown (iOS flashed white).
 - Function first, beautify later. All visual tokens live in `src/styles/theme.css`.
 
 ## Small defaults chosen
@@ -56,7 +58,11 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
 
-## Latest results (11 Dec 2026, Phase 2)
+## Fixes after Charlotte's first phone test (11 Dec 2026)
+- Bug: adding a payment method from Settings did nothing (`onSaved?.(await add())` skipped the add when no callback). Fixed + e2e check.
+- Purchase time feature and custom dropdowns (see decisions). `npm test` 75/75; phase2 e2e 41/41; phase1 e2e offline OK.
+
+## Phase 2 results (11 Dec 2026)
 - `npm test`: 71/71 passed (adds create/double-submit/validation/edit/delete-undo, category & payment add/duplicate/reorder/archive/restore/delete/move-and-delete).
 - `tests-e2e/phase2.mjs` (Chrome, iPhone SE viewport): 35/35 checks passed, no console errors. Covers spec A (log 8.50 Food Lunch, Undo restores draft, double tap = 1 record, Home return, inline add keeps draft, More selection saves real category, invalid amounts, edit same id/loggedAt, delete+Undo exact record) and B (drag 6th→3rd updates grid and persists, move & delete keeps expenses, archived last-used method falls back visibly).
 - Deployed 11 Dec 2026 via `.github/workflows/deploy.yml`; CI tests passed; live URL loads (checked in a cloud browser). Not yet tested on Charlotte's iPhone.

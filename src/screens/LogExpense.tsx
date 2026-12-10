@@ -6,8 +6,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { ExpenseForm, type ExpenseFields } from '../components/ExpenseForm';
-import { ChevronDown } from '../components/icons';
+import { Dropdown } from '../components/form/Dropdown';
 import { getMeta } from '../db/meta';
+import { isValidTime } from '../lib/dates';
 import { formatCents, parseAmount } from '../lib/money';
 import { navigate, useLocation } from '../router';
 import { describeError } from '../services/errors';
@@ -60,9 +61,17 @@ export function LogExpense() {
   const categoryId = draft.categoryId && activeCats.some((c) => c.id === draft.categoryId) ? draft.categoryId : null;
   const date = draft.date && draft.date <= today ? draft.date : today;
 
-  const fields: ExpenseFields = { amountText: draft.amountText, categoryId, paymentMethodId: paymentId, date, remarks: draft.remarks };
+  const backDated = date !== today;
+  const fields: ExpenseFields = {
+    amountText: draft.amountText,
+    categoryId,
+    paymentMethodId: paymentId,
+    date,
+    time: backDated ? draft.time : '',
+    remarks: draft.remarks,
+  };
   const amount = parseAmount(draft.amountText);
-  const valid = amount.ok && !!categoryId && !!paymentId;
+  const valid = amount.ok && !!categoryId && !!paymentId && (!backDated || isValidTime(draft.time));
 
   const onChange = (patch: Partial<ExpenseFields>) => {
     setError(null);
@@ -72,6 +81,7 @@ export function LogExpense() {
     if (patch.categoryId !== undefined) next.categoryId = patch.categoryId;
     if (patch.paymentMethodId !== undefined) next.paymentMethodId = patch.paymentMethodId;
     if (patch.date !== undefined) next.date = patch.date === today ? null : patch.date;
+    if (patch.time !== undefined) next.time = patch.time;
     if (patch.remarks !== undefined) next.remarks = patch.remarks;
     update(next);
   };
@@ -97,6 +107,7 @@ export function LogExpense() {
         categoryId: categoryId!,
         paymentMethodId: paymentId!,
         transactionDate: date,
+        transactionTime: backDated ? draft.time : null,
         remarks: draft.remarks,
       });
       const cat = activeCats.find((c) => c.id === r.tx.categoryId);
@@ -132,18 +143,16 @@ export function LogExpense() {
     <main className="page">
       <h1 className="page-title">Log Expense</h1>
 
-      <div className="select-wrap mode-select">
-        <select
-          className="select"
-          style={{ paddingLeft: 14 }}
-          aria-label="Log type"
+      <div className="mode-select">
+        <Dropdown
+          ariaLabel="Log type"
           value={mode}
-          onChange={(e) => setMode(e.target.value as Mode)}
-        >
-          <option value="new">New Log</option>
-          <option value="favourites">Favourites</option>
-        </select>
-        <ChevronDown className="select-chev" />
+          options={[
+            { value: 'new', label: 'New Log' },
+            { value: 'favourites', label: 'Favourites' },
+          ]}
+          onChange={(v) => setMode(v as Mode)}
+        />
       </div>
 
       {mode === 'favourites' ? (
@@ -166,6 +175,8 @@ export function LogExpense() {
             paymentNote={paymentNote}
             today={today}
             showAmountError={touched}
+            showTime={backDated}
+            timeError={touched && backDated && !isValidTime(draft.time) ? 'Choose the time of the purchase' : null}
           />
           {activePms.length === 0 && lists && (
             <div className="field-note">Add a payment method to log expenses.</div>

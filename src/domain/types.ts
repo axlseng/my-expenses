@@ -39,6 +39,11 @@ export interface Transaction {
   paymentMethodId: ID;
   /** The purchase day (Singapore calendar). Used for all monthly totals and grouping. */
   transactionDate: DateOnly;
+  /**
+   * Time of the purchase on transactionDate, 'HH:MM' (24h, Singapore). Expenses logged for today
+   * use the save time; back-dated ones use the time the user chose. Optional for older/generated rows.
+   */
+  transactionTime?: string;
   /** When the record was first saved. Never changes on edit. */
   loggedAt: Timestamp;
   updatedAt: Timestamp;

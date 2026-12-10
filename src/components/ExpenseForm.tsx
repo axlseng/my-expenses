@@ -13,6 +13,7 @@ import { CategoryGrid } from './form/CategoryGrid';
 import { DateField } from './form/DateField';
 import { PaymentSelect } from './form/PaymentSelect';
 import { TextField } from './form/TextField';
+import { TimeField } from './form/TimeField';
 import { PaymentSheet } from './PaymentSheet';
 
 export interface ExpenseFields {
@@ -20,6 +21,8 @@ export interface ExpenseFields {
   categoryId: string | null;
   paymentMethodId: string | null;
   date: DateOnly;
+  /** 'HH:MM' or '' when not chosen. */
+  time: string;
   remarks: string;
 }
 
@@ -35,6 +38,9 @@ export function ExpenseForm(props: {
   showAmountError: boolean;
   /** Hide the Date field (recurring templates use "Recurs On" instead). */
   hideDate?: boolean;
+  /** Show the Time field (back-dated new logs, and always when editing). */
+  showTime?: boolean;
+  timeError?: string | null;
 }) {
   const { fields, onChange } = props;
   const [sheet, setSheet] = useState<'category' | 'payment' | null>(null);
@@ -69,6 +75,9 @@ export function ExpenseForm(props: {
       />
 
       {!props.hideDate && <DateField value={fields.date} today={props.today} onChange={(date) => onChange({ date })} />}
+      {!props.hideDate && props.showTime && (
+        <TimeField value={fields.time} onChange={(time) => onChange({ time })} error={props.timeError} />
+      )}
 
       <TextField
         label="Remarks"

@@ -991,3 +991,57 @@ body.modal-open {
   border: 1px solid var(--outline) !important;
   border-radius: var(--radius-lg);
 }
+
+/* ---------- Custom dropdown ---------- */
+.dropdown {
+  position: relative;
+}
+.dropdown-btn {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+}
+.dropdown-value {
+  flex: 1;
+  min-width: 0;
+  padding: 0 44px 0 14px;
+  font-size: var(--fs-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dropdown-value.with-icon {
+  padding-left: 46px;
+}
+.dropdown-value.placeholder,
+.date-display.placeholder {
+  color: var(--text-3);
+}
+.dropdown-hint {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.dropdown-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 15;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #1c1c1c;
+  border: 1px solid var(--outline-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  padding: 4px 0;
+  scroll-margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+}
+.dropdown-check {
+  width: 18px;
+  flex: none;
+  color: var(--accent-strong);
+  text-align: center;
+}
+.select-wrap.invalid {
+  border-color: var(--danger);
+}

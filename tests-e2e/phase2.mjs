@@ -87,12 +87,13 @@ await page.waitForSelector('text=New Category', { state: 'detached' });
 const moreTile = await page.innerText('.cat-tile[aria-checked="true"]');
 check('6th category selected shows on More tile', moreTile.includes('Bills'));
 // Add payment inline
-await page.selectOption('select.select >> nth=1', '__add_new__');
+await page.click('button[aria-haspopup="listbox"]:has-text("Credit Card")');
+await page.click('.dropdown-list >> text=Add New Payment Method');
 await page.waitForSelector('.sheet-head >> text=New Payment Method');
 await page.fill('input[placeholder^="e.g."]', "UOB Lady's Card");
 await page.click('button:has-text("Add Payment Method")');
 await page.waitForSelector('.sheet', { state: 'detached' });
-const pmVal = await page.$eval('select.select >> nth=1', (s) => s.options[s.selectedIndex].text);
+const pmVal = await page.innerText('.field:has-text("Payment Method") .dropdown-value');
 check('new payment auto-selected', pmVal === "UOB Lady's Card");
 check('remarks kept', (await page.inputValue('input[placeholder="Optional"]')) === 'Uniqlo');
 await page.click('button:has-text("Save Expense")');
@@ -101,7 +102,29 @@ check('stayed on Log page after bottom-tab save', await page.isVisible('h1:has-t
 txs = await count();
 const bills = txs.find((t) => t.amountCents === 3990);
 check('saved actual category, not "More"', !!bills && bills.categoryId !== 'More');
-check('payment remembered for next log', (await page.$eval('select.select >> nth=1', (s) => s.options[s.selectedIndex].text)) === "UOB Lady's Card");
+check('payment remembered for next log', (await page.innerText('.field:has-text("Payment Method") .dropdown-value')) === "UOB Lady's Card");
+check('no native select elements left', (await page.$$('select')).length === 0);
+
+// --- Back-dated expense needs a time and shows its purchase date on Home
+await page.fill('.amount-input', '12.50');
+await page.click('.cat-tile:has-text("Food")');
+const y = await page.evaluate(() => { const d = new Date(Date.now() + 8 * 3600e3 - 2 * 86400e3); return d.toISOString().slice(0, 10); });
+await page.fill('input[type="date"]', y);
+await page.waitForSelector('text=Choose time');
+check('time required when back-dated', await page.isDisabled('button:has-text("Save Expense")'));
+await page.fill('input[type="time"]', '19:45');
+check('can save once time chosen', !(await page.isDisabled('button:has-text("Save Expense")')));
+await page.click('button:has-text("Save Expense")');
+await page.waitForSelector('text=Expense saved');
+await page.click('nav >> text=Home');
+await page.waitForSelector('.tx-row');
+const firstRow = await page.innerText('.tx-row >> nth=0');
+log('home first row:', firstRow.replace(/\n/g, ' | '));
+check('home row shows purchase day and chosen time', firstRow.includes('7:45 PM') && !firstRow.includes('Today'));
+const bd = (await count()).find((t) => t.amountCents === 1250);
+check('stored transactionTime 19:45', bd?.transactionTime === '19:45');
+await page.click('nav >> text=Log');
+await page.waitForSelector('text=Save Expense');
 
 // invalid amounts
 for (const v of ['0', '8.505', '.', 'abc']) {
@@ -115,9 +138,10 @@ await page.fill('.amount-input', '');
 await page.click('nav >> text=Home');
 await page.waitForSelector('text=Recent Expenses');
 log('home total:', await page.innerText('.total-card .amount'));
-await page.click('.tx-row >> nth=0');
+await page.click('.tx-row:has-text("39.90")');
 await page.waitForSelector('text=Edit Expense');
-await page.screenshot({ path: `${out}/p2-edit.png` });
+check('edit shows time field', await page.isVisible('text=Time'));
+await page.screenshot({ path: `${out}/p2-edit.png`, fullPage: true });
 const before = (await count()).find((t) => t.amountCents === 3990);
 await page.fill('.amount-input', '20');
 await page.click('button:has-text("Save Changes")');
@@ -129,12 +153,12 @@ check('edit changed amount', after.amountCents === 2000);
 log('home total after edit:', await page.innerText('.total-card .amount'));
 
 // --- Delete with Undo
-await page.click('.tx-row >> nth=0');
+await page.click('.tx-row:has-text("20.00")');
 await page.waitForSelector('text=Edit Expense');
 await page.click('button:has-text("Delete Expense")');
 await page.click('.sheet >> button:has-text("Delete Expense")');
 await page.waitForSelector('text=Expense deleted');
-check('deleted', (await count()).length === 1);
+check('deleted', (await count()).length === 2);
 await page.click('.toast >> text=Undo');
 await page.waitForTimeout(400);
 const restored = (await count()).find((t) => t.id === before.id);
@@ -177,15 +201,24 @@ await page.click('[aria-label="Edit Food"]');
 await page.click('button:has-text("Delete Category")');
 await page.waitForSelector('text=Move them to');
 await page.screenshot({ path: `${out}/p2-move-delete.png` });
-await page.selectOption('#move-to', { label: '🎮 Entertainment' });
+await page.click('.sheet button[aria-haspopup="listbox"]');
+await page.click('.sheet .dropdown-list >> text=Entertainment');
 await page.click('button:has-text("Move & Delete")');
 await page.locator('.sheet').last().locator('button:has-text("Move & Delete")').click();
 await page.waitForTimeout(500);
 const allTx = await count();
-check('no expenses lost after move & delete', allTx.length === 2);
+check('no expenses lost after move & delete', allTx.length === 3);
 // --- Archive payment method used, then Log falls back visibly
 await page.click('[aria-label="Back"]');
 await page.click('text=Manage Payment Methods');
+// Add a payment method from Settings (bug reported by Charlotte)
+await page.click('button:has-text("Add New Payment Method")');
+await page.fill('.sheet input', 'PayNow');
+await page.click('.sheet .btn-primary');
+await page.waitForSelector('.sheet', { state: 'detached' });
+await page.waitForTimeout(300);
+const pmNames = await page.$$eval('.reorder-row .label-name', (e) => e.map((x) => x.textContent));
+check('add payment method from Settings works', pmNames.includes('PayNow'));
 await page.click(`[aria-label="Edit UOB Lady's Card"]`);
 await page.click('button:has-text("Delete Payment Method")');
 await page.waitForSelector("text=Can’t delete this one");

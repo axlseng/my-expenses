@@ -7,6 +7,7 @@ import {
   daysInMonth,
   diffDays,
   formatDayHeading,
+  formatPurchaseDateTime,
   formatRelativeTimestamp,
   formatTime12,
   isValidDate,
@@ -88,5 +89,16 @@ describe('rolling seven-day labels (spec test C)', () => {
     expect(formatDayHeading('2026-12-09')).toBe('Today, 9 December');
     expect(formatDayHeading('2026-12-07')).toBe('Monday, 7 December');
     expect(formatDayHeading('2025-12-07')).toBe('Sunday, 7 December 2025');
+  });
+});
+
+describe('purchase date/time label', () => {
+  it('uses the purchase date, not the logging date', () => {
+    setClock(() => sg(2026, 12, 13, 15, 0));
+    expect(formatPurchaseDateTime('2026-12-13', '13:24')).toBe('Today, 1:24 PM');
+    expect(formatPurchaseDateTime('2026-12-12', '20:42')).toBe('Yesterday, 8:42 PM');
+    expect(formatPurchaseDateTime('2026-12-11', '18:30')).toBe('Friday, 6:30 PM');
+    expect(formatPurchaseDateTime('2026-12-06', '00:05')).toBe('06/12/2026, 12:05 AM');
+    expect(formatPurchaseDateTime('2026-12-07', null)).toBe('Monday');
   });
 });

@@ -13,13 +13,15 @@ export interface LogDraft {
   paymentMethodId: string | null;
   /** null = "today" (follows the calendar if the app stays open past midnight). */
   date: DateOnly | null;
+  /** Purchase time 'HH:MM' for back-dated logs; '' = not chosen (today uses the save time). */
+  time: string;
   remarks: string;
 }
 
 const KEY = 'my-expenses.logDraft.v1';
 
 export function freshDraft(paymentMethodId: string | null = null): LogDraft {
-  return { id: newId(), amountText: '', categoryId: null, paymentMethodId, date: null, remarks: '' };
+  return { id: newId(), amountText: '', categoryId: null, paymentMethodId, date: null, time: '', remarks: '' };
 }
 
 function load(): LogDraft | null {
@@ -27,7 +29,7 @@ function load(): LogDraft | null {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
     const d = JSON.parse(raw) as LogDraft;
-    return typeof d?.id === 'string' ? d : null;
+    return typeof d?.id === 'string' ? { ...d, time: typeof d.time === 'string' ? d.time : '' } : null;
   } catch {
     return null;
   }

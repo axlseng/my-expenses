@@ -7,7 +7,7 @@
 import type { ExpensesDB } from '../db/database';
 import type { Transaction, TransactionSource } from '../domain/types';
 import { now } from '../lib/clock';
-import { isValidDate, today } from '../lib/dates';
+import { dateOfTimestamp, isValidDate, isValidTime, timeOfTimestamp, today } from '../lib/dates';
 import { MAX_AMOUNT_CENTS } from '../lib/money';
 import { UserError } from './errors';
 
@@ -18,7 +18,25 @@ export interface TransactionInput {
   categoryId: string;
   paymentMethodId: string;
   transactionDate: string;
+  /** 'HH:MM'. Required unless the date is today on a new log (then the save time is used). */
+  transactionTime?: string | null;
   remarks: string;
+}
+
+/** The purchase time to show for a record (falls back to the logging time if logged that same day). */
+export function effectiveTime(tx: Transaction): string | null {
+  if (tx.transactionTime) return tx.transactionTime;
+  return dateOfTimestamp(tx.loggedAt) === tx.transactionDate ? timeOfTimestamp(tx.loggedAt) : null;
+}
+
+function resolveTime(date: string, time: string | null | undefined, savedAt: number, required: boolean): string {
+  if (time === null || time === undefined || time === '') {
+    if (!required && date === today()) return timeOfTimestamp(savedAt);
+    throw new UserError('Choose the time of the purchase');
+  }
+  if (!isValidTime(time)) throw new UserError('Choose a valid time');
+  if (date === today() && time > timeOfTimestamp(savedAt)) throw new UserError('The time cannot be in the future');
+  return time;
 }
 
 function checkAmount(cents: number) {
@@ -62,12 +80,14 @@ export async function createTransaction(
     if (!pm) throw new UserError('Choose a payment method');
     if (pm.archived) throw new UserError(`“${pm.name}” is archived. Choose another payment method.`);
     const t = now();
+    const transactionTime = resolveTime(input.transactionDate, input.transactionTime, t, false);
     const tx: Transaction = {
       id: draftId,
       amountCents: input.amountCents,
       categoryId: cat.id,
       paymentMethodId: pm.id,
       transactionDate: input.transactionDate,
+      transactionTime,
       loggedAt: t,
       updatedAt: t,
       remarks,
@@ -101,14 +121,16 @@ export async function updateTransaction(db: ExpensesDB, id: string, input: Trans
     if (!pm) throw new UserError('Choose a payment method');
     if (pm.archived && pm.id !== old.paymentMethodId)
       throw new UserError(`“${pm.name}” is archived. Choose another payment method.`);
+    const t = now();
     const updated: Transaction = {
       ...old,
       amountCents: input.amountCents,
       categoryId: cat.id,
       paymentMethodId: pm.id,
       transactionDate: input.transactionDate,
+      transactionTime: resolveTime(input.transactionDate, input.transactionTime, t, true),
       remarks,
-      updatedAt: now(),
+      updatedAt: t,
     };
     await db.transactions.put(updated);
     const start = (await db.meta.get('trackingStartDate'))?.value;

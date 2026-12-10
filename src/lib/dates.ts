@@ -228,3 +228,37 @@ export function formatPickerDate(d: DateOnly, todayDate: DateOnly = today()): st
   const { year, month, day } = parseDate(d);
   return `${weekdayOf(d).slice(0, 3)}, ${day} ${monthShort(month)} ${year}`;
 }
+
+/** 'HH:MM' (24h) of a timestamp in Singapore time. */
+export function timeOfTimestamp(ts: number): string {
+  const { hour, minute } = localParts(ts);
+  return `${pad2(hour)}:${pad2(minute)}`;
+}
+
+export function isValidTime(t: unknown): t is string {
+  if (typeof t !== 'string') return false;
+  const m = /^(\d{2}):(\d{2})$/.exec(t);
+  return !!m && Number(m[1]) <= 23 && Number(m[2]) <= 59;
+}
+
+/** "1:24 PM" from 'HH:MM'. */
+export function formatTimeOfDay(t: string): string {
+  const [h, m] = t.split(':').map(Number) as [number, number];
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** Rolling seven-day label for a calendar date: Today / Yesterday / weekday / DD/MM/YYYY. */
+export function relativeDayLabel(d: DateOnly, todayDate: DateOnly = today()): string {
+  const ago = diffDays(d, todayDate);
+  if (ago === 0) return 'Today';
+  if (ago === 1) return 'Yesterday';
+  if (ago >= 2 && ago <= 6) return weekdayOf(d);
+  return formatDDMMYYYY(d);
+}
+
+/** "Yesterday, 8:42 PM" for a purchase date and optional 'HH:MM' time. */
+export function formatPurchaseDateTime(d: DateOnly, time: string | null | undefined, todayDate: DateOnly = today()): string {
+  const label = relativeDayLabel(d, todayDate);
+  return time && isValidTime(time) ? `${label}, ${formatTimeOfDay(time)}` : label;
+}

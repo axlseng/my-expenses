@@ -1,9 +1,7 @@
-/** Payment method dropdown (native picker on iPhone), ending with "+ Add New Payment Method". */
-import { useId } from 'react';
+/** Payment method dropdown, ending with "+ Add New Payment Method". */
 import type { PaymentMethod } from '../../domain/types';
-import { CardIcon, ChevronDown } from '../icons';
-
-const ADD = '__add_new__';
+import { CardIcon } from '../icons';
+import { Dropdown } from './Dropdown';
 
 export function PaymentSelect(props: {
   active: PaymentMethod[];
@@ -14,39 +12,20 @@ export function PaymentSelect(props: {
   onAddNew: () => void;
   note?: string | null;
 }) {
-  const id = useId();
+  const options = [
+    ...(props.archivedCurrent ? [{ value: props.archivedCurrent.id, label: props.archivedCurrent.name, hint: '(archived)' }] : []),
+    ...props.active.map((p) => ({ value: p.id, label: p.name })),
+  ];
   return (
-    <div className="field">
-      <label htmlFor={id} className="field-label">
-        Payment Method
-      </label>
-      <div className="select-wrap">
-        <CardIcon className="select-icon" />
-        <select
-          id={id}
-          className="select"
-          value={props.value ?? ''}
-          onChange={(e) => {
-            if (e.target.value === ADD) {
-              e.target.value = props.value ?? '';
-              props.onAddNew();
-            } else props.onChange(e.target.value);
-          }}
-        >
-          {!props.value && <option value="">Choose a payment method</option>}
-          {props.archivedCurrent && (
-            <option value={props.archivedCurrent.id}>{props.archivedCurrent.name} (archived)</option>
-          )}
-          {props.active.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-          <option value={ADD}>＋ Add New Payment Method</option>
-        </select>
-        <ChevronDown className="select-chev" />
-      </div>
-      {props.note && <div className="field-note">{props.note}</div>}
-    </div>
+    <Dropdown
+      label="Payment Method"
+      value={props.value}
+      options={options}
+      onChange={props.onChange}
+      placeholder="Choose a payment method"
+      icon={<CardIcon />}
+      action={{ label: 'Add New Payment Method', onSelect: props.onAddNew }}
+      note={props.note}
+    />
   );
 }

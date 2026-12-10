@@ -68,7 +68,7 @@ describe('creating expenses', () => {
 
   it('remembers the last used payment method and extends tracking start when back-dated', async () => {
     const { db, cats, pms } = await freshDb();
-    await createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-11-20', remarks: '' });
+    await createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-11-20', transactionTime: '09:00', remarks: '' });
     expect(await getMeta(db, 'lastPaymentMethodId')).toBe(pms[1]!.id);
     expect(await getMeta(db, 'trackingStartDate')).toBe('2026-11-20');
   });
@@ -79,10 +79,11 @@ describe('editing and deleting', () => {
     const { db, cats, pms } = await freshDb();
     await createTransaction(db, 't', { amountCents: 8000, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' });
     setClock(() => sg(2026, 12, 14, 9, 0));
-    const u = await updateTransaction(db, 't', { amountCents: 2000, categoryId: cats[2]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-10', remarks: 'refund partly' });
+    const u = await updateTransaction(db, 't', { amountCents: 2000, categoryId: cats[2]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-10', transactionTime: '19:45', remarks: 'refund partly' });
     expect(u.id).toBe('t');
     expect(u.loggedAt).toBe(sg(2026, 12, 13, 13, 24));
     expect(u.updatedAt).toBe(sg(2026, 12, 14, 9, 0));
+    expect(u.transactionTime).toBe('19:45');
     expect(await db.transactions.count()).toBe(1);
     expect((await db.transactions.get('t'))!.amountCents).toBe(2000);
   });
@@ -92,7 +93,7 @@ describe('editing and deleting', () => {
     await createTransaction(db, 't', { amountCents: 500, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', remarks: '' });
     await archivePaymentMethod(db, pms[1]!.id);
     await expect(
-      updateTransaction(db, 't', { amountCents: 600, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', remarks: '' }),
+      updateTransaction(db, 't', { amountCents: 600, categoryId: cats[0]!.id, paymentMethodId: pms[1]!.id, transactionDate: '2026-12-13', transactionTime: '13:24', remarks: '' }),
     ).resolves.toBeTruthy();
   });
 
@@ -104,5 +105,28 @@ describe('editing and deleting', () => {
     expect(await db.transactions.count()).toBe(0);
     await restoreTransaction(db, removed);
     expect(await db.transactions.get('t')).toEqual(before);
+  });
+});
+
+describe('purchase time', () => {
+  it('today uses the save time automatically', async () => {
+    const { db, cats, pms } = await freshDb();
+    const r = await createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' });
+    expect(r.tx.transactionTime).toBe('13:24');
+  });
+  it('a back-dated expense requires a chosen time', async () => {
+    const { db, cats, pms } = await freshDb();
+    const base = { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-07', remarks: '' };
+    await expect(createTransaction(db, 'a', base)).rejects.toThrow(/time/);
+    await expect(createTransaction(db, 'a', { ...base, transactionTime: '25:00' })).rejects.toThrow(/valid time/);
+    const r = await createTransaction(db, 'a', { ...base, transactionTime: '19:45' });
+    expect(r.tx.transactionTime).toBe('19:45');
+    expect(r.tx.loggedAt).toBe(sg(2026, 12, 13, 13, 24));
+  });
+  it('rejects a later time today', async () => {
+    const { db, cats, pms } = await freshDb();
+    await expect(
+      createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', transactionTime: '18:00', remarks: '' }),
+    ).rejects.toThrow(/future/);
   });
 });

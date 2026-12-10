@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { ExpenseForm, type ExpenseFields } from '../components/ExpenseForm';
 import { SubpageHeader } from '../components/SubpageHeader';
 import type { Transaction } from '../domain/types';
-import { formatRelativeTimestamp } from '../lib/dates';
+import { formatRelativeTimestamp, isValidTime } from '../lib/dates';
 import { formatCents, parseAmount } from '../lib/money';
 import { addNavigationGuard, goBack, useLocation } from '../router';
 import { describeError } from '../services/errors';
-import { deleteTransaction, restoreTransaction, updateTransaction } from '../services/transactions';
+import { deleteTransaction, effectiveTime, restoreTransaction, updateTransaction } from '../services/transactions';
 import { useDb, useToday } from '../state/AppContext';
 import { useLabelLists } from '../state/labelLists';
 import { confirmDialog } from '../ui/Dialog';
@@ -34,6 +34,7 @@ export function EditExpense({ id }: { id: string }) {
         categoryId: original.categoryId,
         paymentMethodId: original.paymentMethodId,
         date: original.transactionDate,
+        time: effectiveTime(original) ?? '',
         remarks: original.remarks,
       });
     }
@@ -49,6 +50,7 @@ export function EditExpense({ id }: { id: string }) {
       fields.categoryId !== base.categoryId ||
       fields.paymentMethodId !== base.paymentMethodId ||
       fields.date !== base.transactionDate ||
+      fields.time !== (effectiveTime(base) ?? '') ||
       fields.remarks.trim() !== base.remarks);
 
   const changedRef = useRef(false);
@@ -80,7 +82,7 @@ export function EditExpense({ id }: { id: string }) {
 
   const archivedCategory = lists.categories.archived.find((c) => c.id === base.categoryId) ?? null;
   const archivedPm = lists.paymentMethods.archived.find((p) => p.id === base.paymentMethodId) ?? null;
-  const valid = !!amount?.ok && !!fields.categoryId && !!fields.paymentMethodId;
+  const valid = !!amount?.ok && !!fields.categoryId && !!fields.paymentMethodId && isValidTime(fields.time);
 
   const save = async () => {
     if (!valid || !amount?.ok || saving) return;
@@ -92,6 +94,7 @@ export function EditExpense({ id }: { id: string }) {
         categoryId: fields.categoryId!,
         paymentMethodId: fields.paymentMethodId!,
         transactionDate: fields.date,
+        transactionTime: fields.time,
         remarks: fields.remarks,
       });
       changedRef.current = false;
@@ -155,6 +158,8 @@ export function EditExpense({ id }: { id: string }) {
           archivedPaymentMethod={archivedPm}
           today={today}
           showAmountError
+          showTime
+          timeError={isValidTime(fields.time) ? null : 'Choose the time of the purchase'}
         />
         <p className="meta-line">
           Logged {formatRelativeTimestamp(base.loggedAt, today)}

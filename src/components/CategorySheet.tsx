@@ -17,6 +17,7 @@ import { useDb } from '../state/AppContext';
 import { confirmDialog } from '../ui/Dialog';
 import { Sheet } from '../ui/Sheet';
 import { showToast } from '../ui/Toast';
+import { Dropdown } from './form/Dropdown';
 import { TextField } from './form/TextField';
 
 export const EMOJI_CHOICES = [
@@ -150,28 +151,14 @@ export function CategorySheet(props: {
           “{editing.name}” is used by {moveTarget.count} record{moveTarget.count === 1 ? '' : 's'} (expenses, favourites or
           recurring expenses). Your history is never deleted, so choose one:
         </p>
-        <div className="field">
-          <label className="field-label" htmlFor="move-to">
-            Move them to
-          </label>
-          <div className="select-wrap">
-            <select
-              id="move-to"
-              className="select"
-              style={{ paddingLeft: 14 }}
-              value={moveTarget.toId}
-              onChange={(e) => setMoveTarget({ ...moveTarget, toId: e.target.value })}
-            >
-              {props.activeCategories
-                .filter((c) => c.id !== editing.id)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.emoji} {c.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-        </div>
+        <Dropdown
+          label="Move them to"
+          value={moveTarget.toId}
+          options={props.activeCategories
+            .filter((c) => c.id !== editing.id)
+            .map((c) => ({ value: c.id, label: `${c.emoji} ${c.name}` }))}
+          onChange={(toId) => setMoveTarget({ ...moveTarget, toId })}
+        />
         {error && <div className="form-error">{error}</div>}
         <div className="form-actions">
           <button type="button" className="btn btn-danger" disabled={busy} onClick={doMove}>

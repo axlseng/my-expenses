@@ -34,7 +34,9 @@ export function PaymentSheet(props: {
         await renamePaymentMethod(db, editing.id, name);
         props.onSaved?.({ ...editing, name });
       } else {
-        props.onSaved?.(await addPaymentMethod(db, name));
+        // Note: must not be written as onSaved?.(await add(...)) — optional calls skip their arguments.
+        const added = await addPaymentMethod(db, name);
+        props.onSaved?.(added);
       }
       props.onClose();
     } catch (e) {
