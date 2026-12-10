@@ -3,8 +3,8 @@
 Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 
 ## Where things are
-- Source: this folder. A copy (without `node_modules`/`dist`) is kept in the project files at
-  `/mnt/project-files/my-expenses-app/`. GitHub repository: not created yet (planned for the Phase 2 test checkpoint).
+- Source: GitHub `axlseng/my-expenses` (public), branch `main`. Every push to main runs tests + build and deploys to
+  **https://axlseng.github.io/my-expenses/** (GitHub Actions → Pages). A copy is also kept at `/mnt/project-files/my-expenses-app/`.
 - Product spec: `/mnt/project-files/MASTER_BUILD_PROMPT.md`. Charlotte's answered decisions override it where they differ (see below).
 
 ## Decisions from Charlotte that change the spec (answered 11 Dec 2026)
@@ -59,7 +59,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 ## Latest results (11 Dec 2026, Phase 2)
 - `npm test`: 71/71 passed (adds create/double-submit/validation/edit/delete-undo, category & payment add/duplicate/reorder/archive/restore/delete/move-and-delete).
 - `tests-e2e/phase2.mjs` (Chrome, iPhone SE viewport): 35/35 checks passed, no console errors. Covers spec A (log 8.50 Food Lunch, Undo restores draft, double tap = 1 record, Home return, inline add keeps draft, More selection saves real category, invalid amounts, edit same id/loggedAt, delete+Undo exact record) and B (drag 6th→3rd updates grid and persists, move & delete keeps expenses, archived last-used method falls back visibly).
-- Deploy workflow added: `.github/workflows/deploy.yml` (not yet run; no repo yet).
+- Deployed 11 Dec 2026 via `.github/workflows/deploy.yml`; CI tests passed; live URL loads (checked in a cloud browser). Not yet tested on Charlotte's iPhone.
 
 ## Earlier results (Phase 1)
 - `npm test`: 48/48 passed (money parsing/formatting, Singapore dates incl. spec's 13 Dec rolling-label case, leap years, DB seed-once, duplicate-id and occurrence-key rejection, error classification).
