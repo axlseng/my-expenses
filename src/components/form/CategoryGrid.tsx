@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Category } from '../../domain/types';
 import { ChevronDown } from '../icons';
+import { usePopoverPlacement } from './usePopoverPlacement';
 
 export function CategoryGrid(props: {
   active: Category[];
@@ -18,6 +19,8 @@ export function CategoryGrid(props: {
   const rest = props.active.slice(5);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const placement = usePopoverPlacement(open, gridRef, rest.length + 1);
   const selectedInMore =
     rest.find((c) => c.id === props.selectedId) ??
     (props.selectedArchived && props.selectedArchived.id === props.selectedId ? props.selectedArchived : null);
@@ -41,7 +44,7 @@ export function CategoryGrid(props: {
 
   return (
     <div className="cat-grid-wrap" ref={wrapRef}>
-      <div className="cat-grid" role="radiogroup" aria-label="Category">
+      <div className="cat-grid" role="radiogroup" aria-label="Category" ref={gridRef}>
         {slots.map((c, i) =>
           c ? (
             <button
@@ -97,7 +100,7 @@ export function CategoryGrid(props: {
         </button>
       </div>
       {open && (
-        <div className="more-pop" role="listbox" aria-label="More categories">
+        <div className="more-pop" style={placement} role="listbox" aria-label="More categories">
           {rest.map((c) => (
             <button
               key={c.id}

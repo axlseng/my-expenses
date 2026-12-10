@@ -114,10 +114,11 @@ describe('purchase time', () => {
     const r = await createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', remarks: '' });
     expect(r.tx.transactionTime).toBe('13:24');
   });
-  it('a back-dated expense requires a chosen time', async () => {
+  it('a back-dated expense has an optional time', async () => {
     const { db, cats, pms } = await freshDb();
     const base = { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-07', remarks: '' };
-    await expect(createTransaction(db, 'a', base)).rejects.toThrow(/time/);
+    const noTime = await createTransaction(db, 'b', base);
+    expect(noTime.tx.transactionTime).toBeUndefined();
     await expect(createTransaction(db, 'a', { ...base, transactionTime: '25:00' })).rejects.toThrow(/valid time/);
     const r = await createTransaction(db, 'a', { ...base, transactionTime: '19:45' });
     expect(r.tx.transactionTime).toBe('19:45');
@@ -128,5 +129,27 @@ describe('purchase time', () => {
     await expect(
       createTransaction(db, 'a', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-13', transactionTime: '18:00', remarks: '' }),
     ).rejects.toThrow(/future/);
+  });
+});
+
+describe('latest-first ordering', () => {
+  it('orders by purchase date, then time, then logging order; edits re-sort', async () => {
+    const { db, cats, pms } = await freshDb();
+    const { latestTransactions } = await import('../src/services/ordering');
+    const add = async (id: string, date: string, time: string | null, loggedH: number) => {
+      setClock(() => sg(2026, 12, 13, loggedH, 0));
+      await createTransaction(db, id, { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: date, transactionTime: time, remarks: '' });
+    };
+    await add('a', '2026-12-13', '08:00', 9); // today 8am
+    await add('b', '2026-12-12', '20:00', 10); // yesterday 8pm
+    await add('c', '2026-12-13', null, 11); // today, no time given -> uses save time 11:00
+    await add('d', '2026-12-10', null, 12); // older, no time
+    await add('e', '2026-12-10', null, 13); // same day, logged later
+    await add('f', '2026-12-11', '07:00', 14);
+    setClock(() => sg(2026, 12, 13, 15, 0));
+    expect((await latestTransactions(db, 5)).map((t) => t.id)).toEqual(['c', 'a', 'b', 'f', 'e']);
+    // Move the newest back to last week: it must drop down the list.
+    await updateTransaction(db, 'c', { amountCents: 100, categoryId: cats[0]!.id, paymentMethodId: pms[0]!.id, transactionDate: '2026-12-09', transactionTime: null, remarks: '' });
+    expect((await latestTransactions(db, 6)).map((t) => t.id)).toEqual(['a', 'b', 'f', 'e', 'd', 'c']);
   });
 });

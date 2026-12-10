@@ -74,9 +74,11 @@ export function ExpenseForm(props: {
         note={props.paymentNote}
       />
 
-      {!props.hideDate && <DateField value={fields.date} today={props.today} onChange={(date) => onChange({ date })} />}
-      {!props.hideDate && props.showTime && (
-        <TimeField value={fields.time} onChange={(time) => onChange({ time })} error={props.timeError} />
+      {!props.hideDate && (
+        <div className={props.showTime ? 'field-row' : undefined}>
+          <DateField value={fields.date} today={props.today} onChange={(date) => onChange({ date })} />
+          {props.showTime && <TimeField value={fields.time} onChange={(time) => onChange({ time })} error={props.timeError} />}
+        </div>
       )}
 
       <TextField

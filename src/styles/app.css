@@ -1045,3 +1045,184 @@ body.modal-open {
 .select-wrap.invalid {
   border-color: var(--danger);
 }
+
+/* ======================================================================
+ * Compact sizing (11 Dec feedback): Home, Log Expense and Edit Expense
+ * fit on one iPhone 15 Pro Max screen without scrolling.
+ * ====================================================================== */
+.page {
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+}
+.page-title {
+  font-size: 1.6rem;
+  margin: 4px 0 2px;
+}
+.page-subtitle {
+  margin: 0 0 10px;
+}
+.subpage-header {
+  margin: 0 0 6px;
+}
+.subpage-header h1 {
+  font-size: 1.3rem;
+}
+.total-card {
+  padding: 12px 14px;
+}
+.total-card .amount {
+  font-size: 2rem;
+  margin: 2px 0 10px;
+}
+.total-card .btn {
+  min-height: 46px;
+}
+.section {
+  margin-top: 14px;
+}
+.section-head {
+  margin-bottom: 2px;
+  min-height: 30px;
+}
+.link-btn {
+  min-height: 36px;
+  padding: 4px 0 4px 8px;
+}
+.cat-bar-row {
+  padding: 4px 0;
+}
+.bar-track {
+  margin-top: 5px;
+}
+.divider {
+  margin: 12px 0 0;
+}
+.empty {
+  padding: 14px 12px;
+}
+.tx-row {
+  padding: 7px 0;
+  gap: 10px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  line-height: 1.25;
+}
+.tx-emoji {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+}
+.tx-sub {
+  margin-top: 1px;
+}
+
+/* Form */
+.mode-select {
+  margin-top: 6px;
+}
+.field {
+  margin-top: 10px;
+}
+.field-label,
+.amount-label {
+  font-size: 0.875rem;
+  margin-bottom: 5px;
+}
+.amount-card {
+  padding: 8px 14px 10px;
+  margin-top: 10px;
+}
+.amount-prefix,
+.amount-input {
+  font-size: 2rem;
+}
+.cat-tile {
+  min-height: 58px;
+  padding: 6px 4px;
+  gap: 3px;
+}
+.cat-grid {
+  gap: 8px;
+}
+.cat-emoji {
+  font-size: 1.3rem;
+}
+.select-wrap,
+.select,
+.text-input {
+  min-height: 46px;
+}
+.btn {
+  min-height: 50px;
+}
+.form-actions {
+  margin-top: 14px;
+}
+.meta-line {
+  margin-top: 8px;
+  font-size: var(--fs-xs);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.field-row .date-display {
+  font-size: var(--fs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 8px;
+}
+.field-row .select-chev {
+  display: none;
+}
+.field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.clear-btn {
+  background: none;
+  border: 0;
+  color: var(--accent-strong);
+  font-size: var(--fs-xs);
+  padding: 0 2px 5px;
+}
+.header-danger {
+  background: none;
+  border: 0;
+  color: var(--danger);
+  font-weight: 600;
+  min-height: var(--touch);
+  padding: 0 4px;
+}
+.more-pop,
+.dropdown-list {
+  overscroll-behavior: contain;
+}
+/* Home tightening */
+.home .page-title {
+  margin-top: 2px;
+}
+.home .total-card {
+  padding: 10px 14px 12px;
+}
+.home .total-card .amount {
+  margin: 0 0 8px;
+}
+.home .total-card .btn {
+  min-height: 44px;
+}
+.home .section {
+  margin-top: 10px;
+}
+.home .cat-bar-row {
+  padding: 3px 0;
+}
+.home .divider {
+  margin-top: 10px;
+}
+.home .tx-row {
+  padding: 5px 0;
+}

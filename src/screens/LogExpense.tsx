@@ -71,7 +71,8 @@ export function LogExpense() {
     remarks: draft.remarks,
   };
   const amount = parseAmount(draft.amountText);
-  const valid = amount.ok && !!categoryId && !!paymentId && (!backDated || isValidTime(draft.time));
+  const timeOk = !backDated || draft.time === '' || isValidTime(draft.time);
+  const valid = amount.ok && !!categoryId && !!paymentId && timeOk;
 
   const onChange = (patch: Partial<ExpenseFields>) => {
     setError(null);
@@ -107,7 +108,7 @@ export function LogExpense() {
         categoryId: categoryId!,
         paymentMethodId: paymentId!,
         transactionDate: date,
-        transactionTime: backDated ? draft.time : null,
+        transactionTime: backDated && draft.time ? draft.time : null,
         remarks: draft.remarks,
       });
       const cat = activeCats.find((c) => c.id === r.tx.categoryId);
@@ -176,7 +177,7 @@ export function LogExpense() {
             today={today}
             showAmountError={touched}
             showTime={backDated}
-            timeError={touched && backDated && !isValidTime(draft.time) ? 'Choose the time of the purchase' : null}
+            timeError={timeOk ? null : 'Choose a valid time'}
           />
           {activePms.length === 0 && lists && (
             <div className="field-note">Add a payment method to log expenses.</div>

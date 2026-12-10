@@ -24,6 +24,8 @@ Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 18. Start fresh, no import. 19. Monthly recurring only. 20. No app lock.
 - (Feedback 11 Dec) Transaction rows show the **purchase** date and time, not the logging time. New logs for today use the save time automatically; back-dated logs require a Time; Edit always shows Time. Stored as `transactionTime` ('HH:MM'); Home Recent is still ordered by logging time. Edit shows "Logged …" underneath.
 - (Feedback 11 Dec) All native <select> pickers replaced by a dark custom Dropdown (iOS flashed white).
+- (Feedback 11 Dec, round 2) **Ordering:** every list is latest-first by purchase date, then purchase time, then logging order (`src/services/ordering.ts`). Home Recent = latest 5 by that rule (replaces spec's "by logging time"). **Time is optional** for back-dated logs and edits (Clear button); today's new logs still get the save time automatically.
+- (Feedback 11 Dec, round 2) **No scrolling** on Home, Log and Edit at iPhone 15 Pro Max size (430×932, minus safe areas). Date + Time share one row; Edit's Delete is in the header. Dropdowns/More popover open up or down to stay on screen and scroll internally (`usePopoverPlacement`). Checked by `tests-e2e/fit.mjs` (also passes at 820px height; Home content ≈814px). Larger iOS text sizes may still need scrolling.
 - Function first, beautify later. All visual tokens live in `src/styles/theme.css`.
 
 ## Small defaults chosen
@@ -57,6 +59,9 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `./scripts/serve-local.sh` then `http-server -p 4173 /tmp/site` — serve the build under /my-expenses/
 - `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
+
+## Round 2 fixes (11 Dec 2026)
+- `npm test` 76/76; `tests-e2e/phase2.mjs` 43/43; `tests-e2e/fit.mjs` all pass at 839px and 820px.
 
 ## Fixes after Charlotte's first phone test (11 Dec 2026)
 - Bug: adding a payment method from Settings did nothing (`onSaved?.(await add())` skipped the add when no callback). Fixed + e2e check.

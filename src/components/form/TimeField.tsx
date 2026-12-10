@@ -1,7 +1,6 @@
 /** Time of the purchase. Tapping opens the iPhone time picker. */
 import { useId } from 'react';
 import { formatTimeOfDay, isValidTime } from '../../lib/dates';
-import { ChevronDown } from '../icons';
 
 const ClockIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
@@ -12,20 +11,27 @@ const ClockIcon = () => (
 
 export function TimeField(props: { value: string; onChange: (t: string) => void; error?: string | null }) {
   const id = useId();
-  const shown = isValidTime(props.value) ? formatTimeOfDay(props.value) : 'Choose time';
+  const has = isValidTime(props.value);
+  const shown = has ? formatTimeOfDay(props.value) : 'Optional';
   return (
     <div className="field">
-      <label htmlFor={id} className="field-label">
-        Time
-      </label>
+      <div className="field-label-row">
+        <label htmlFor={id} className="field-label">
+          Time
+        </label>
+        {has && (
+          <button type="button" className="clear-btn" onClick={() => props.onChange('')}>
+            Clear
+          </button>
+        )}
+      </div>
       <div className={`select-wrap date-wrap${props.error ? ' invalid' : ''}`}>
         <span className="select-icon">
           <ClockIcon />
         </span>
-        <span className={`date-display${isValidTime(props.value) ? '' : ' placeholder'}`} aria-hidden="true">
+        <span className={`date-display${has ? '' : ' placeholder'}`} aria-hidden="true">
           {shown}
         </span>
-        <ChevronDown className="select-chev" />
         <input
           id={id}
           className="date-input-overlay"

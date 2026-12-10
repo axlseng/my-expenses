@@ -18,7 +18,7 @@ export interface TransactionInput {
   categoryId: string;
   paymentMethodId: string;
   transactionDate: string;
-  /** 'HH:MM'. Required unless the date is today on a new log (then the save time is used). */
+  /** 'HH:MM', optional. A new log for today with no time uses the save time. */
   transactionTime?: string | null;
   remarks: string;
 }
@@ -29,10 +29,13 @@ export function effectiveTime(tx: Transaction): string | null {
   return dateOfTimestamp(tx.loggedAt) === tx.transactionDate ? timeOfTimestamp(tx.loggedAt) : null;
 }
 
-function resolveTime(date: string, time: string | null | undefined, savedAt: number, required: boolean): string {
+/**
+ * Purchase time rules: a new log for today uses the save time when none is given.
+ * Otherwise the time is optional ('' / null = no time); if given it must be valid and not in the future.
+ */
+function resolveTime(date: string, time: string | null | undefined, savedAt: number, isNew: boolean): string | undefined {
   if (time === null || time === undefined || time === '') {
-    if (!required && date === today()) return timeOfTimestamp(savedAt);
-    throw new UserError('Choose the time of the purchase');
+    return isNew && date === today() ? timeOfTimestamp(savedAt) : undefined;
   }
   if (!isValidTime(time)) throw new UserError('Choose a valid time');
   if (date === today() && time > timeOfTimestamp(savedAt)) throw new UserError('The time cannot be in the future');
@@ -80,14 +83,14 @@ export async function createTransaction(
     if (!pm) throw new UserError('Choose a payment method');
     if (pm.archived) throw new UserError(`“${pm.name}” is archived. Choose another payment method.`);
     const t = now();
-    const transactionTime = resolveTime(input.transactionDate, input.transactionTime, t, false);
+    const transactionTime = resolveTime(input.transactionDate, input.transactionTime, t, true);
     const tx: Transaction = {
       id: draftId,
       amountCents: input.amountCents,
       categoryId: cat.id,
       paymentMethodId: pm.id,
       transactionDate: input.transactionDate,
-      transactionTime,
+      ...(transactionTime ? { transactionTime } : {}),
       loggedAt: t,
       updatedAt: t,
       remarks,
@@ -122,13 +125,16 @@ export async function updateTransaction(db: ExpensesDB, id: string, input: Trans
     if (pm.archived && pm.id !== old.paymentMethodId)
       throw new UserError(`“${pm.name}” is archived. Choose another payment method.`);
     const t = now();
+    const transactionTime = resolveTime(input.transactionDate, input.transactionTime, t, false);
+    const { transactionTime: _drop, ...rest } = old;
+    void _drop;
     const updated: Transaction = {
-      ...old,
+      ...rest,
       amountCents: input.amountCents,
       categoryId: cat.id,
       paymentMethodId: pm.id,
       transactionDate: input.transactionDate,
-      transactionTime: resolveTime(input.transactionDate, input.transactionTime, t, true),
+      ...(transactionTime ? { transactionTime } : {}),
       remarks,
       updatedAt: t,
     };

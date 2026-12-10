@@ -82,7 +82,8 @@ export function EditExpense({ id }: { id: string }) {
 
   const archivedCategory = lists.categories.archived.find((c) => c.id === base.categoryId) ?? null;
   const archivedPm = lists.paymentMethods.archived.find((p) => p.id === base.paymentMethodId) ?? null;
-  const valid = !!amount?.ok && !!fields.categoryId && !!fields.paymentMethodId && isValidTime(fields.time);
+  const timeOk = fields.time === '' || isValidTime(fields.time);
+  const valid = !!amount?.ok && !!fields.categoryId && !!fields.paymentMethodId && timeOk;
 
   const save = async () => {
     if (!valid || !amount?.ok || saving) return;
@@ -94,7 +95,7 @@ export function EditExpense({ id }: { id: string }) {
         categoryId: fields.categoryId!,
         paymentMethodId: fields.paymentMethodId!,
         transactionDate: fields.date,
-        transactionTime: fields.time,
+        transactionTime: fields.time || null,
         remarks: fields.remarks,
       });
       changedRef.current = false;
@@ -138,7 +139,15 @@ export function EditExpense({ id }: { id: string }) {
 
   return (
     <main className="page">
-      <SubpageHeader title="Edit Expense" fallback={from} />
+      <SubpageHeader
+        title="Edit Expense"
+        fallback={from}
+        right={
+          <button type="button" className="header-danger" onClick={remove} disabled={saving}>
+            Delete
+          </button>
+        }
+      />
       <form
         noValidate
         onSubmit={(e) => {
@@ -159,7 +168,7 @@ export function EditExpense({ id }: { id: string }) {
           today={today}
           showAmountError
           showTime
-          timeError={isValidTime(fields.time) ? null : 'Choose the time of the purchase'}
+          timeError={timeOk ? null : 'Choose a valid time'}
         />
         <p className="meta-line">
           Logged {formatRelativeTimestamp(base.loggedAt, today)}
@@ -173,9 +182,6 @@ export function EditExpense({ id }: { id: string }) {
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={!valid || !changed || saving}>
             {saving ? 'Saving…' : 'Save Changes'}
-          </button>
-          <button type="button" className="btn btn-danger-text" onClick={remove} disabled={saving}>
-            Delete Expense
           </button>
         </div>
       </form>

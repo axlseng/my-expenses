@@ -7,6 +7,7 @@ import { navigate } from '../router';
 import { useDb, useToday } from '../state/AppContext';
 import { UNKNOWN_CATEGORY, useLookups } from '../state/lookups';
 import type { Transaction } from '../domain/types';
+import { latestTransactions } from '../services/ordering';
 
 export function Home() {
   const db = useDb();
@@ -29,16 +30,14 @@ export function Home() {
     return { total, top };
   }, [db, ym]);
 
-  const recent = useLiveQuery(
-    () => db.transactions.orderBy('loggedAt').reverse().limit(5).toArray(),
-    [db],
-  );
+  // Latest five by purchase date and time (latest first), not by when they were typed in.
+  const recent = useLiveQuery(() => latestTransactions(db, 5), [db]);
 
   const openTx = (tx: Transaction) => navigate(`/edit/${tx.id}`, { state: { from: '/' } });
   const largest = month?.top[0]?.[1] ?? 0;
 
   return (
-    <main className="page">
+    <main className="page home">
       <h1 className="page-title">My Expenses</h1>
       <p className="page-subtitle">{formatYearMonth(ym)}</p>
 

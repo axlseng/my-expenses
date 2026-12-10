@@ -4,6 +4,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from '../icons';
+import { usePopoverPlacement } from './usePopoverPlacement';
 
 export interface DropdownOption {
   value: string;
@@ -29,6 +30,8 @@ export function Dropdown(props: {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const placement = usePopoverPlacement(open, btnRef, props.options.length + (props.action ? 1 : 0));
   const current = props.options.find((o) => o.value === props.value);
 
   useEffect(() => {
@@ -39,8 +42,6 @@ export function Dropdown(props: {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
-    // Make sure the opened list is visible above the bottom navigation.
-    listRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     (listRef.current?.querySelector('[aria-selected="true"]') as HTMLElement | null)?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('pointerdown', onDown);
@@ -57,6 +58,7 @@ export function Dropdown(props: {
       )}
       <div className="dropdown">
         <button
+          ref={btnRef}
           type="button"
           className="select-wrap dropdown-btn"
           aria-haspopup="listbox"
@@ -73,7 +75,7 @@ export function Dropdown(props: {
           <ChevronDown className="select-chev" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
         </button>
         {open && (
-          <div className="dropdown-list" role="listbox" ref={listRef} aria-label={props.label ?? props.ariaLabel}>
+          <div className="dropdown-list" style={placement} role="listbox" ref={listRef} aria-label={props.label ?? props.ariaLabel}>
             {props.options.map((o) => (
               <button
                 key={o.value}
