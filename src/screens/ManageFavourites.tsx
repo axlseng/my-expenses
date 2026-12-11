@@ -223,7 +223,7 @@ function FavouriteForm(props: { favourite?: Favourite; initial?: Partial<FavStat
             value: st.name,
             maxLength: MAX_FAVOURITE_NAME,
             error: touched && !nameOk ? 'Required' : null,
-            onChange: (name) => set(st.remarksTouched ? { name } : { name, remarks: name }),
+            onChange: (name) => set({ name }),
           }}
         />
         {(archivedCat || archivedPm) && <div className="field-note">Choose an active {archivedCat ? 'category' : 'payment method'} to use this favourite.</div>}

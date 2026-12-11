@@ -30,7 +30,7 @@ export interface RecurringFormState {
   categoryId: string | null;
   paymentMethodId: string | null;
   remarks: string;
-  /** Remarks are mirrored from the name until the user edits them. */
+  /** Whether the user has typed in Remarks (kept for cache compatibility; remarks are never copied from the name). */
   remarksTouched: boolean;
   name: string;
   rule: ScheduleRule;
@@ -281,7 +281,7 @@ export function RecurringEditor(props: {
           value: st.name,
           maxLength: MAX_NAME_LENGTH,
           error: touched && !nameOk ? 'Required' : null,
-          onChange: (name) => update(st.remarksTouched ? { name } : { name, remarks: name }),
+          onChange: (name) => update({ name }),
         }}
       />
       {(archivedCat || archivedPm) && <div className="field-note">Choose an active {archivedCat ? 'category' : 'payment method'} to keep this recurring.</div>}

@@ -67,6 +67,9 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - (superseded) All Months one-screen panel (second round): chart height 160px; the breakdown, month total, average and View Monthly Breakdown share one fixed-height (250px) panel under the chart, so sliding across bars never moves anything. Categories show in 2 columns × 5 rows, largest first; beyond 10 the last line reads "+N more". Idle state shows the average and the hold hint. Fits 430×839 with the panel ending at ~752px (nav at 775). phase4 47/47.
 - All Months made compact: Time Period is one header line (range + count) over the slider; categories became a single horizontally scrolling row of toggle chips with an "All" chip (still real checkboxes underneath). Controls now end at ~240px of a 739px screen. phase4 41/41, phase3 35/35.
 
+## Tweak after Phase 5 (11 Dec 2026, Charlotte's request)
+- Remarks are no longer copied from the Name for recurring expenses and favourites (this replaces her earlier decision 6 "prefill remarks"). Remarks stay empty unless she types them, and expenses created from them carry only those remarks.
+
 ## Phase 5 results (11 Dec 2026)
 - `npm test` 120/120 (adds 24 recurring/favourite tests: due dates incl. 31st in short months and leap years, 8-month catch-up, idempotent parallel runs, deleted generated expense not recreated, edits from today, pause/resume gaps, archive blocking, favourite logging).
 - `tests-e2e/phase5.mjs` (430×839): 40/40 incl. Log → Recurring with also-log + Undo restoring the form, due-today save, list order and total, pause/resume, reload doesn't duplicate, recurring source line on Edit, favourites add/reorder/log/edit before logging, Save as Favourite prefill, and one-screen fit for Log recurring, Log favourites, favourite form and Edit Expense.

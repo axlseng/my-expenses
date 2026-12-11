@@ -54,7 +54,7 @@ await page.fill('.day-input', '5');
 check('next date for day 5 is 5 January 2027', (await page.innerText('.recurs-note')).includes('5 January 2027'));
 check('"also log this month" offered (5 Dec has passed)', await page.isVisible('text=Also log this month'));
 await page.fill('input[placeholder="Required"]', 'Netflix');
-check('remarks prefilled from name', (await page.inputValue('input[placeholder="Optional"]')) === 'Netflix');
+check('remarks stay empty when only the name is typed', (await page.inputValue('input[placeholder="Optional"]')) === '');
 check('annual line S$191.76', (await page.innerText('.annual-line')).includes('S$191.76'));
 await page.check('.check-inline input');
 check('Log recurring fits one screen (430×839)', await noScroll());
@@ -88,7 +88,7 @@ check('due-today note', (await page.innerText('.recurs-note')).includes('Due tod
 await page.fill('input[placeholder="Required"]', 'Gym');
 await page.click('button:has-text("Save Recurring Expense")');
 check('due today: one expense logged', await toast('one expense logged'));
-check('Gym expense dated today', (await count('transactions', `x.remarks==='Gym' && x.transactionDate==='${today}'`)) === 1);
+check('Gym expense dated today', (await count('transactions', `x.source==='recurring' && x.categoryId && x.amountCents===5000 && x.transactionDate==='${today}' && x.remarks===''`)) === 1);
 await settle();
 // another, 1st of month
 await page.click('text=Add Recurring Expense');
@@ -124,10 +124,10 @@ check('resumed', (await count('schedules', "x.status==='active'")) === 3);
 await page.goto(BASE);
 await page.waitForSelector('text=Total spent this month');
 await page.waitForTimeout(500);
-check('reload does not duplicate Gym', (await count('transactions', "x.remarks==='Gym'")) === 1);
+check('reload does not duplicate Gym', (await count('transactions', "x.source==='recurring' && x.amountCents===5000")) === 1);
 
 // Edit expense created by recurring shows its source
-await hold('.tx-row:has-text("Gym")');
+await hold('.tx-row:has-text("Shopping")');
 await page.waitForSelector('text=Edit Expense');
 await settle();
 check('edit shows From recurring “Gym”', await page.isVisible('text=From recurring “Gym”'));
@@ -147,6 +147,8 @@ for (const [amt, cat, name] of [['2.10', 'Transport', 'MRT'], ['1.80', 'Food', '
   await page.fill('.amount-input', amt);
   await page.click(`.cat-tile:has-text("${cat}")`);
   await page.fill('input[placeholder="Required"]', name);
+  if (name === 'MRT') check('favourite remarks stay empty', (await page.inputValue('input[placeholder="Optional"]')) === '');
+  if (name === 'Kopi') await page.fill('input[placeholder="Optional"]', 'Kopi');
   if (name === 'MRT') {
     check('favourite preview shown', await page.isVisible('.fav-preview'));
     check('favourite form fits one screen', await noScroll());
