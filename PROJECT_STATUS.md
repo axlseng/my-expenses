@@ -78,7 +78,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 | E Recurring | recurring tests (day 31/leap, 8-expense catch-up, parallel runs, failed commit + retry, ledger, edits, pause, archive); phase5 | Pass (automated + iPhone) |
 | F Favourites | favourites tests; phase5 | Pass (automated + iPhone) |
 | G Backup, persistence, deployment | backup tests (round trip, rejections, rollback, CSV, reminder); phase6; phase7 a (real service worker, OFFLINE cold reload, log/charts/search/backup offline), phase7 b (new build → update prompt → Reload → data kept, same URL), phase7 c (no sideways scrolling on 15 screens at 320/375/430px) | Pass; iCloud save/restore checked on iPhone |
-- Totals: `npm test` 144/144; phase2 43, phase3 35, phase4 47, phase5 40, phase6 35, phase7 a/b/c all pass, fit 9.
+- Totals: `npm test` 145/145; phase2 43, phase3 35, phase4 47, phase5 40, phase6 35, phase7 a/b/c all pass, fit 9.
 - Production bundle checked: no test fixtures, fake database or test helpers; only library debug strings.
 - Small phones (iPhone SE 375×667) work without sideways scrolling; Log scrolls slightly there (one-screen rule applies to her 15 Pro Max).
 
@@ -149,3 +149,11 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - iPhone can't change a Home Screen web app's icon after it's added, so only the in-app hamster grows (her choice).
 - Pictures are made by `scripts/hamster/make_icons.py` (art in `scripts/hamster/draw_hamster.py`, V=1..4 = cheek size).
 - Tests: `tests/hamster.test.ts`, `tests-e2e/hamster.mjs`; Home still fits 430×839 with 3 top categories + 5 recent rows (`fit.mjs`).
+
+## Hamster scenes, step 1: Home shelf (12 Dec, v0.8.0)
+- Replaces the v0.7.0 growing-cheeks tile (Charlotte: drop it; her new art style replaces the old Millie). App icon is still the old baby-pink Millie for now.
+- Art comes from Charlotte's own design pictures. `scripts/scene/build.py` makes the empty shelf (wheel opening redrawn so the spokes can spin, door emptied, Millie-with-coin removed), `sprites.py` cuts Millie and Penny out with rembg (u2net / isnet-general-use), `compose.py` previews all states. Output: `public/scene/home/`.
+- `src/services/scene.ts`: toys list (Home: wheel, coin, hideout); each app open (cold start, or back after 5 s+ away) both hamsters go to different random toys; switching tabs never moves them.
+- `src/components/scene/HomeScene.tsx`: full-width strip (1428x517 design, ~156 pt tall on a 430 pt phone); only the wheel animates (spokes spin, runner bobs, motion lines blink); tapping a hamster = hop + heart. The cloth hangs over the total card.
+- Home now scrolls a little when full (strips take priority, her call). `fit.mjs` reports Home's height instead of failing.
+- Tests: `tests/scene.test.ts`, `tests-e2e/scene.mjs` (16 checks).

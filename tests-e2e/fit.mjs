@@ -12,6 +12,8 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const check = (n, c) => console.log(c ? 'PASS' : 'FAIL', n);
 const fits = async (name) => {
   const m = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
+  // 12 Dec: the hamster scene strip comes first, so Home may scroll (Charlotte's choice).
+  if (name.startsWith('Home')) return console.log(`INFO ${name} height ${m.sh} (screen ${m.ih}); scrolling allowed`);
   check(`${name} fits (${m.sh} <= ${m.ih})`, m.sh <= m.ih);
 };
 // Press and hold a row (~0.8 s) like a finger would.

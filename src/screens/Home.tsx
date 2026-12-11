@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { HamsterBuddy } from '../components/HamsterBuddy';
+import { HomeScene } from '../components/scene/HomeScene';
 import { TransactionRow } from '../components/TransactionRow';
 import { ChevronRight, PlusCircleIcon } from '../components/icons';
-import { formatYearMonth, yearMonthOf } from '../lib/dates';
+import { yearMonthOf } from '../lib/dates';
 import { formatCents } from '../lib/money';
 import { navigate } from '../router';
 import { useDb, useToday } from '../state/AppContext';
@@ -39,17 +39,11 @@ export function Home() {
 
   return (
     <main className="page home">
-      <h1 className="page-title">My Expenses</h1>
-      <p className="page-subtitle">{formatYearMonth(ym)}</p>
+      <HomeScene />
 
       <section className="card total-card" aria-label="This month">
-        <div className="total-row">
-          <div className="total-text">
-            <div className="label">Total spent this month</div>
-            <div className="amount">{month ? formatCents(month.total) : '…'}</div>
-          </div>
-          <HamsterBuddy />
-        </div>
+        <div className="label">Total spent this month</div>
+        <div className="amount">{month ? formatCents(month.total) : '…'}</div>
         <button type="button" className="btn btn-primary" onClick={() => navigate('/log', { state: { returnTo: '/' } })}>
           <PlusCircleIcon size={20} /> Log Expense
         </button>
