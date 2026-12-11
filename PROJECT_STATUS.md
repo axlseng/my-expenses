@@ -62,6 +62,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 
 ## Tweaks after Phase 4 (11 Dec 2026, Charlotte's request)
 - Month arrows (This Month and Transactions): only the content slides; the title, This Month/All Months tabs, month arrows (and on Transactions the header, search and filter chips) stay still. Done with per-element view-transition names that apply only during month changes.
+- All Months one-screen panel (second round): chart height 160px; the breakdown, month total, average and View Monthly Breakdown share one fixed-height (250px) panel under the chart, so sliding across bars never moves anything. Categories show in 2 columns × 5 rows, largest first; beyond 10 the last line reads "+N more". Idle state shows the average and the hold hint. Fits 430×839 with the panel ending at ~752px (nav at 775). phase4 47/47.
 - All Months made compact: Time Period is one header line (range + count) over the slider; categories became a single horizontally scrolling row of toggle chips with an "All" chip (still real checkboxes underneath). Controls now end at ~240px of a 739px screen. phase4 41/41, phase3 35/35.
 
 ## Phase 4 results (11 Dec 2026)

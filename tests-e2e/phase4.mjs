@@ -64,7 +64,7 @@ await page.waitForTimeout(150);
 check('13 months after Home', (await text('.range-count')) === '13 months' && (await slots()).length === 13);
 check('no-data slots Dec 2025..Feb 2026', (await page.$$('.mbar-nodata')).length === 3);
 check('March marked partial (†)', (await text('.mbars-x')).includes('M†'));
-check('notes explain partial + no data', (await text('.am-notes')).includes('tracking started 14/03/2026') && (await text('.am-notes')).includes('No data'));
+check('notes explain partial + no data', (await text('.am-notes')).includes('tracking started 14/03/2026') && (await text('.am-notes')).includes('no data'));
 check('13-month average: Apr-Nov tracked (zeros count), partial Mar and no-data excluded = 500/8 = S$62.50', (await avg()) === 'S$62.50' && (await text('.am-avg .sub')).includes('8 completed months'));
 check('address keeps range', page.url().includes('from=2025-12'));
 await page.screenshot({ path: `${out}/p4-13.png` });
@@ -141,6 +141,7 @@ await page.waitForTimeout(150);
 check('released on November', (await text('.am-detail-title')) === 'November 2026');
 check('Nov total S$300.00', (await text('.am-total')).includes('S$300.00'));
 check('selected bar highlighted', !!(await page.$('.mbar-slot[data-month="2026-11"].selected')));
+check('average shown inside the breakdown panel', (await text('.am-detail')).includes('S$133.33'));
 await page.screenshot({ path: `${out}/p4-detail.png` });
 await page.screenshot({ path: `${out}/p4-detail-full.png`, fullPage: true });
 
@@ -158,6 +159,50 @@ check('back restores range, filter and selected month', (await text('.range-coun
 await page.click('[aria-label="Close breakdown"]');
 await page.waitForTimeout(150);
 check('close hides detail', !(await page.$('.am-detail')));
+
+// One screen on her phone (430×839 usable): chart + breakdown + average all visible while sliding,
+// and the panel keeps the same size whatever the number of categories.
+await page.setViewportSize({ width: 430, height: 839 });
+await page.evaluate(async () => {
+  const db = await new Promise((res) => { const r = indexedDB.open('my-expenses'); r.onsuccess = () => res(r.result); });
+  const tx = db.transaction(['categories', 'transactions'], 'readwrite');
+  for (let i = 0; i < 12; i++) {
+    tx.objectStore('categories').add({ id: 'xc' + i, name: 'Extra category ' + i, emoji: '📦', colour: '#AAB0B8', sortOrder: 10 + i, archived: false, createdAt: 1, updatedAt: 1 });
+    tx.objectStore('transactions').add({ id: 'xt' + i, amountCents: 1000 + i, categoryId: 'xc' + i, paymentMethodId: 'x', transactionDate: '2026-10-1' + i % 9, loggedAt: 1, updatedAt: 1, remarks: '', source: 'manual' });
+  }
+  await new Promise((r) => (tx.oncomplete = r));
+});
+await page.reload();
+await page.waitForSelector('.mbars-area');
+await page.evaluate(() => window.scrollTo(0, 0));
+const geo = async () => page.evaluate(() => {
+  const p = document.querySelector('.am-panel').getBoundingClientRect();
+  const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
+  const c = document.querySelector('.mbars-area').getBoundingClientRect();
+  return { panelTop: p.top, panelBottom: p.bottom, h: p.height, navTop: nav.top, chartTop: c.top, scrollY: window.scrollY };
+});
+const g0 = await geo();
+console.log('idle', g0);
+check('idle: chart and average fit above the bottom bar', g0.panelBottom <= g0.navTop && g0.chartTop > 0);
+const area2 = await page.locator('.mbars-area').boundingBox();
+const sx = (i) => area2.x + (area2.width * (i + 0.5)) / 4;
+await page.mouse.move(sx(0), area2.y + area2.height - 10);
+await page.mouse.down();
+await page.waitForTimeout(550);
+const gSep = await geo();
+await page.mouse.move(sx(1), area2.y + area2.height - 10, { steps: 4 });
+const gOct = await geo();
+check('Oct (13 categories) shows "+N more"', (await text('.am-detail')).includes('more'));
+const fitLines = await page.evaluate(() => { const box = document.querySelector('.am-lines-box'); const ul = box.querySelector('ul'); return { box: box.clientHeight, list: ul.scrollHeight, rows: getComputedStyle(ul).gridTemplateRows }; });
+console.log('lines', fitLines);
+check('all 5 rows of categories fit inside the panel', fitLines.list <= fitLines.box);
+await page.mouse.move(sx(2), area2.y + area2.height - 10, { steps: 4 });
+const gNov = await geo();
+await page.mouse.up();
+console.log('sliding', gSep, gOct, gNov);
+check('while sliding: breakdown + average fully on screen, no scrolling', [gSep, gOct, gNov].every((g) => g.panelBottom <= g.navTop && g.scrollY === 0));
+check('panel keeps the same size for every month', gSep.h === gOct.h && gOct.h === gNov.h && gNov.h === g0.h);
+await page.screenshot({ path: `${out}/p4-onescreen.png` });
 
 // Screen fits / no horizontal overflow with 13 bars on a small phone
 await page.setViewportSize({ width: 375, height: 667 });

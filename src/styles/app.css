@@ -2018,3 +2018,113 @@ html[data-nav='fade']::view-transition-new(root) {
   color: var(--text-3);
   font-size: var(--fs-xs);
 }
+
+/* All Months: one fixed-size panel under the chart, so sliding across bars never moves the page. */
+.am-chart .mbars-plot {
+  height: 160px;
+  margin-top: 16px;
+}
+.am-notes {
+  margin: 4px 0 0;
+  font-size: 0.6875rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-panel {
+  margin: 8px 0 0;
+  padding: 10px 14px 12px;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+.am-panel-idle {
+  justify-content: center;
+}
+.am-panel-idle .am-hint {
+  margin-top: 14px;
+}
+.am-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.am-detail-title {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.am-detail-head .am-total {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  font-weight: 750;
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+.am-close {
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.am-detail-sub {
+  min-height: 15px;
+  margin-top: -2px;
+}
+.am-lines-box {
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+}
+.am-panel .am-lines {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 21px;
+  column-gap: 14px;
+  margin: 0;
+}
+.am-panel .am-lines li {
+  padding: 0;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  min-width: 0;
+}
+.am-panel .am-lines .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.am-panel .am-lines li.more {
+  color: var(--text-3);
+}
+.am-panel .meta-line {
+  margin: 4px 0 0;
+}
+.am-avg-line {
+  margin: 0;
+  padding: 6px 0 8px;
+  border-top: 1px solid var(--outline);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-avg-line .label {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.am-avg-line .amount {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.am-breakdown-btn {
+  min-height: 40px;
+}
