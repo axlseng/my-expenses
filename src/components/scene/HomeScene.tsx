@@ -27,7 +27,7 @@ const inBox = (b: Box, p: Box): CSSProperties => ({
 });
 
 const SPRITES: Record<string, Box> = {
-  'millie-wheel': { x: 276, y: 324, w: 208, h: 150 },
+  'millie-wheel': { x: 265, y: 324, w: 229, h: 150 },
   'penny-wheel': { x: 267, y: 326, w: 207, h: 150 },
   'millie-coin': { x: 1017, y: 276, w: 169, h: 226 },
   'penny-coin': { x: 1022.5, y: 333, w: 163, h: 170 },

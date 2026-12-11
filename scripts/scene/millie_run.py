@@ -38,9 +38,11 @@ pinkish = ((hue < 22) | (hue > 320)) & (sat > 0.12) & (mx > 110) & ((rgb[..., 0]
 outline = body & (mx < 95)
 fur = body & ~pinkish & ~outline
 # rank-match Penny's shading onto Millie's cream (keeps the form, uses Millie's hues)
-pl = L[fur]; ranks = np.argsort(np.argsort(pl)) / max(len(pl) - 1, 1)
-RS = [0, .12, .35, .65, 1]
-RC = np.array([(196, 176, 154), (220, 203, 179), (233, 218, 193), (240, 227, 202), (247, 239, 220)], float)
+# (Penny's mottled grey texture is softened first; colours sampled from Charlotte's Millie sheet)
+Ls = cv2.GaussianBlur(L.astype(np.float32), (0, 0), 1.2)
+pl = Ls[fur]; ranks = np.argsort(np.argsort(pl)) / max(len(pl) - 1, 1)
+RS = [0, .08, .24, .52, .84, 1]
+RC = np.array([(214, 182, 166), (229, 201, 184), (239, 212, 198), (244, 229, 210), (248, 237, 220), (252, 246, 234)], float)
 rgb[fur] = np.stack([np.interp(ranks, RS, RC[:, i]) for i in range(3)], -1)
 rgb[outline] = np.array((70, 43, 35)) * (0.75 + 0.25 * (L[outline] / 95.0))[:, None]
 
@@ -72,7 +74,11 @@ ea[..., 3] = np.where(ell & (ea[..., 3] > 0), 255, 0)
 ear = Image.fromarray(ea).resize((34, 30), Image.LANCZOS)
 ea = np.array(ear); ea[..., 3] = np.where(ea[..., 3] > 128, 255, 0)
 # a hint darker: it is further away
-ea[..., :3] = (ea[..., :3].astype(float) * 0.93).astype(np.uint8)
+# far ear: plain white fur, no inner ear showing (outline ring kept, inner lines dropped)
+inside = cv2.erode((ea[..., 3] > 0).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+ey, ex = np.mgrid[:ea.shape[0], :ea.shape[1]]
+shade = np.clip((ey / ea.shape[0]), 0, 1)[..., None]  # a little warmer towards the base
+ea[inside, :3] = ((1 - shade) * np.array((250, 242, 230)) + shade * np.array((239, 214, 199)))[inside].astype(np.uint8)
 ear = Image.fromarray(ea)
 pad = 8
 canvas = Image.new('RGBA', (im.width, im.height + pad), (0, 0, 0, 0))
@@ -84,10 +90,36 @@ im = im.transpose(Image.FLIP_LEFT_RIGHT)
 w, h = im.size
 im = im.resize((round(w * WIDEN), h), Image.LANCZOS)
 ia = np.array(im); ia[..., 3] = np.where(ia[..., 3] > 128, 255, 0); im = Image.fromarray(ia)
+# --- another 10% longer, all of it behind the head (eyes and ears keep their shape) ---
+KNOT, EXTRA = 118, 0.10
+ia = np.array(im).astype(np.float32); h, w = ia.shape[:2]
+W2 = w + round(EXTRA * w); f = (W2 - KNOT) / (w - KNOT)
+xs = np.arange(W2, dtype=np.float32); src_x = np.where(xs < KNOT, xs, KNOT + (xs - KNOT) / f)
+mapx = np.tile(src_x, (h, 1)); mapy = np.repeat(np.arange(h, dtype=np.float32)[:, None], W2, 1)
+pm = ia.copy(); pm[..., :3] *= pm[..., 3:4] / 255
+out = cv2.remap(pm, mapx, mapy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+al2 = out[..., 3]; out[..., :3] = np.where(al2[..., None] > 0, out[..., :3] * 255 / np.maximum(al2[..., None], 1), 0)
+out[..., 3] = np.where(al2 > 128, 255, 0)
+im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 print('size', im.size)
 im.save(f'{OUT}/millie-run-base.png')
 # --- her streak (from the near ear down towards the eye) and ruby eyes ---
 process('millie-run', im, manual=((88, 45), (53, 60), 8.8))
 done = ruby_eyes(Image.open(f'{OUT}/millie-run.png'))
+done.save(f'{OUT}/millie-wheel.png')
+# tidy: drop lone dark specks left inside the fur (not the outline, eye or whiskers' main strokes)
+da = np.array(done); drgb = da[..., :3].astype(int); dal = da[..., 3] > 0
+dark = (dal & (drgb.max(2) < 140)).astype(np.uint8)
+n, lab, st, _ = cv2.connectedComponentsWithStats(dark, 8)
+fill = cv2.medianBlur(da[..., :3], 5)
+inner = cv2.erode(dal.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+for i in range(1, n):
+    if st[i, cv2.CC_STAT_AREA] < 6:
+        sel = (lab == i) & inner
+        da[sel, :3] = fill[sel]
+done = Image.fromarray(da)
+w, h = done.size
+done = done.resize((round(w * 1.08), round(h * 1.08)), Image.LANCZOS)
+da = np.array(done); da[..., 3] = np.where(da[..., 3] > 128, 255, 0); done = Image.fromarray(da)
 done.save(f'{OUT}/millie-wheel.png')
 print('final', done.size)
