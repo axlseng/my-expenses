@@ -37,7 +37,7 @@ Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 | 1 Foundation | Done | Project, DB schema v1 (all stores), seed, date/money helpers, theme, nav, Home (live, empty states), Settings main list, Data & Backup counts, PWA manifest/icons/service worker, error screens |
 | 2 Core logging | Done (Charlotte tested on her phone, OK) | Log (New Log; Favourites mode placeholder; Recurring checkbox comes in Phase 5), tiles + More popover, inline add category/payment, payment default/fallback, date picker (no future), Undo toast, Edit (same id/loggedAt, archived refs kept), Delete + Undo, Manage Categories (drag/keyboard/screen-reader reorder, Quick Access separator, archive/restore, delete or move-and-delete), Manage Payment Methods (same, delete blocked when used) |
 | 3 Home & This Month | Done (awaiting Charlotte's phone test) | Home live total/top 3/recent 5 (top-3 rows open the category list); This Month doughnut, month arrows, category rows with % under the name; category transaction list with summary card; Transactions: search (category, remarks, payment, amount), multi-select Category and Payment filters (OR within, AND across), Date filter (all/today/yesterday/last 7/specific/range), filtered vs month total, day groups with subtotals newest first, no-match + Clear filters, filters kept in the address so they survive editing |
-| 4 All Months | Not started | |
+| 4 All Months | Done (awaiting Charlotte's phone test) | Rolling 13-month Time Period slider (two snapping handles, can't cross, single month allowed, tap track to move nearest handle, keyboard arrows), category checkboxes in two columns with Select/Deselect all, stacked bars in stable category order (y-axis from 0, value labels up to 6 bars, 13 bars fit 375px), current month faded with *, first partial tracking month marked †, months before tracking shown as dashed "No data" (not zero), press-and-hold (0.4 s) then slide across bars for a live breakdown card with View Monthly Breakdown, completed-month average (zero months count; current, partial-first and no-data months excluded). Range, unticked categories and selected bar live in the address so Back from a breakdown restores them. |
 | 5 Recurring & favourites | Not started | Schema already has schedules/occurrences stores |
 | 6 Data & Backup | Not started | |
 | 7 Testing/refinement | Not started | |
@@ -57,8 +57,14 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `npm test` — unit/integration tests
 - `npm run build` — type-check + production build into `dist/`
 - `./scripts/serve-local.sh` then `http-server -p 4173 /tmp/site` — serve the build under /my-expenses/
-- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `fit.mjs` — mobile-viewport browser checks
+- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `phase4.mjs`, `fit.mjs` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
+
+## Phase 4 results (11 Dec 2026)
+- `npm test` 96/96 (adds 13-month window incl. January rollover, month status, selected totals, spec average example 100/0/300 + current 500 = S$133.33, partial-first exclusion, axis scale, range clamping).
+- `tests-e2e/phase4.mjs` (iPhone 15 Pro Max, then 375px): 40/40 incl. default Jul-Dec, Home key to 13 months, mouse drag live update, handles can't cross, overlapping handles expand by direction, Food-only average, deselect-all empty state, tap = hint only, hold-and-slide Sep → Oct → Nov, breakdown opens November with all categories, Back restores range/filter/selection, no horizontal overflow with 13 bars.
+- Regression: phase2 43/43, phase3 34/34, fit 9/9.
+- Haptic tick confirmed NOT to work on Charlotte's iOS 27 (expected); she's fine without it.
 
 ## Feel tweaks after Phase 3 (11 Dec 2026, Charlotte's request)
 - Transactions open for editing only by **press and hold (0.6 s)** on Home, category lists and Transactions. A quick tap shows "Press and hold to edit"; moving the finger (scrolling) cancels; keyboard/screen-reader activation still opens directly. The click from lifting the finger is swallowed so it can't press anything on the Edit screen.
@@ -90,7 +96,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - Not yet tested on a real iPhone.
 
 ## Known limitations / to do
-- Placeholder screens remain for All Months, recurring, favourites, backup (later phases).
+- Placeholder screens remain for recurring, favourites, backup (later phases).
 - Log → Favourites shows a placeholder; Recurring (Monthly) checkbox and Save as Favourite come in Phase 5.
 - Edit Expense "discard changes?" uses the browser's native confirm; iPhone back-swipe is not intercepted.
 - `npm audit` reports moderate issues in build-only tooling (workbox-build/minimatch); nothing shipped to the phone.

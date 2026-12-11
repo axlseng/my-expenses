@@ -110,3 +110,8 @@ export const SmallRepeatIcon = (p: P) => (
     <path d="M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" />
   </Svg>
 );
+export const CloseIcon = (p: P) => (
+  <Svg size={20} {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+);

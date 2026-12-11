@@ -2,6 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Doughnut } from '../components/Doughnut';
 import { MonthNav } from '../components/MonthNav';
+import { AllMonths } from './AllMonths';
 import { ChevronRight } from '../components/icons';
 import { yearMonthOf } from '../lib/dates';
 import { formatCents } from '../lib/money';
@@ -42,7 +43,7 @@ export function Expenses() {
         </button>
       </div>
       {view === 'all' ? (
-        <p className="placeholder-note">The month comparison chart is built in Phase 4.</p>
+        <AllMonths />
       ) : (
         <>
           <MonthNav month={ym} current={current} onChange={(m, t) => go({ month: m }, t)} />

@@ -1580,3 +1580,335 @@ html[data-nav='fade']::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/* ---------- Phase 4: All Months ---------- */
+.range {
+  margin-top: 14px;
+}
+.range-head,
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.range-head h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.range-count {
+  color: var(--accent-strong);
+  font-weight: 650;
+  font-size: var(--fs-sm);
+}
+.range-ends {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+.range-track-wrap {
+  position: relative;
+  height: 44px;
+  margin: 0 13px;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.range-track,
+.range-fill {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+}
+.range-track {
+  left: 0;
+  right: 0;
+  background: #333;
+}
+.range-fill {
+  background: var(--accent-strong);
+}
+.range-tick {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #555;
+}
+.range-tick.on {
+  background: var(--accent-strong);
+}
+.range-handle {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  border: 3px solid var(--accent-strong);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s;
+}
+.range-handle::before {
+  /* bigger invisible touch target */
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.range-handle.active {
+  transform: scale(1.15);
+}
+.range-handle:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+.range-labels,
+.range-years {
+  position: relative;
+  height: 16px;
+  margin: 0 13px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.range-labels span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.range-labels span.on {
+  color: var(--text);
+}
+.range-years span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.6875rem;
+}
+.am-cats {
+  margin-top: 12px;
+}
+.am-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+.am-cat {
+  min-height: 40px;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+.am-cat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-chart {
+  margin-top: 14px;
+}
+.mbars-plot {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  height: 190px;
+  margin-top: 20px;
+}
+.mbars-axis {
+  position: relative;
+}
+.mbars-axis span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(50%);
+  font-size: 0.6875rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.mbars-area {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid #444;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+.mbars-area:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-strong);
+  border-radius: 4px;
+}
+.mbars-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #262626;
+  pointer-events: none;
+}
+.mbar-slot {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 6px 6px 0 0;
+  transition:
+    background-color 0.12s,
+    opacity 0.12s;
+}
+.mbar-slot.selected {
+  background: rgba(255, 255, 255, 0.07);
+}
+.mbar-slot.dim {
+  opacity: 0.55;
+}
+.mbars-area.holding .mbar-slot {
+  transition: opacity 0.4s;
+  opacity: 0.8;
+}
+.mbar {
+  position: relative;
+  width: 62%;
+  max-width: 36px;
+  min-height: 1px;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 4px 4px 0 0;
+}
+.mbar-seg {
+  display: block;
+  width: 100%;
+}
+.mbar-seg:last-child {
+  border-radius: 4px 4px 0 0;
+}
+.mbar.current .mbar-seg {
+  opacity: 0.45;
+}
+.mbar-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 3px;
+  font-size: 0.6875rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mbar-nodata {
+  width: 62%;
+  max-width: 36px;
+  height: 30px;
+  border: 1px dashed #4a4a4a;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  font-size: 0.625rem;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.mbars-x {
+  display: flex;
+  margin-left: 34px;
+  margin-top: 4px;
+}
+.mbars-x span {
+  flex: 1;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.mbars-x span.on {
+  color: var(--text);
+  font-weight: 700;
+}
+.mbars-x small {
+  color: var(--text-3);
+  font-size: 0.625rem;
+}
+.am-notes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.am-hint {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  text-align: center;
+}
+.am-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+.am-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.am-detail-title {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.am-detail .sub {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.am-lines {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.am-lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--fs-sm);
+}
+.am-lines .name {
+  flex: 1;
+}
+.am-lines .amt,
+.am-total span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.am-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--outline);
+  margin: 6px 0 10px;
+  padding-top: 8px;
+  font-weight: 700;
+}
+.am-avg {
+  margin: 12px 0 8px;
+  padding: 12px 14px;
+}
+.am-avg .label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.am-avg .amount {
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.am-avg .sub {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
