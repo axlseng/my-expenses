@@ -2594,3 +2594,67 @@ html[data-nav='fade']::view-transition-new(root) {
   text-align: center;
   margin: 10px 0 0;
 }
+
+/* ======================================================================
+ * Hamster buddy on Home (cheeks fill with each log today).
+ * Sprites are 44x51 art pixels at 4x; shown at 5/3 CSS px per art pixel so
+ * each art pixel is exactly 5 device pixels on a 3x iPhone screen, on a
+ * baby-pink tile that matches the app icon.
+ * ====================================================================== */
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.home .page-subtitle {
+  margin-bottom: 6px;
+}
+.home .total-card {
+  padding-top: 8px;
+}
+.total-text {
+  min-width: 0;
+}
+.home .total-card .total-row .amount {
+  margin: 0;
+}
+.hamster-buddy {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 82px;
+  height: 86px;
+  margin: -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(#fde2e9, #f7c7d4);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.hamster-buddy img {
+  width: 73.333px;
+  height: 85px;
+  image-rendering: pixelated;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.hamster-buddy img[hidden] {
+  display: none;
+}
+.hamster-buddy.bounce {
+  animation: hamster-bounce 0.7s ease-out;
+}
+@keyframes hamster-bounce {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) scale(1.06); }
+  60% { transform: translateY(0) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hamster-buddy.bounce { animation: none; }
+}

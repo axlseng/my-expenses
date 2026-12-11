@@ -78,7 +78,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 | E Recurring | recurring tests (day 31/leap, 8-expense catch-up, parallel runs, failed commit + retry, ledger, edits, pause, archive); phase5 | Pass (automated + iPhone) |
 | F Favourites | favourites tests; phase5 | Pass (automated + iPhone) |
 | G Backup, persistence, deployment | backup tests (round trip, rejections, rollback, CSV, reminder); phase6; phase7 a (real service worker, OFFLINE cold reload, log/charts/search/backup offline), phase7 b (new build → update prompt → Reload → data kept, same URL), phase7 c (no sideways scrolling on 15 screens at 320/375/430px) | Pass; iCloud save/restore checked on iPhone |
-- Totals: `npm test` 142/142; phase2 43, phase3 35, phase4 47, phase5 40, phase6 35, phase7 a/b/c all pass, fit 9.
+- Totals: `npm test` 144/144; phase2 43, phase3 35, phase4 47, phase5 40, phase6 35, phase7 a/b/c all pass, fit 9.
 - Production bundle checked: no test fixtures, fake database or test helpers; only library debug strings.
 - Small phones (iPhone SE 375×667) work without sideways scrolling; Log scrolls slightly there (one-screen rule applies to her 15 Pro Max).
 
@@ -142,3 +142,10 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - See Charlotte's decisions above (1, 2, 3, 4 change spec behaviour by her choice).
 - Log screen: "Recurring (Monthly)" is an option in the Log type dropdown (New Log / Recurring (Monthly) / Favourites) instead of a separate checkbox, to keep the screen to one page. Recurring name and remarks sit side by side.
 - Manage Recurring rows show "next 5 Jan" (short date) so a row fits one line.
+
+## Beautify: hamster (11 Dec, v0.7.0)
+- App icon: Charlotte's hamster holding a coin, pixel art, Version 1 on baby pink (`public/*icon*.png`, `favicon.png`).
+- Home: the same hamster sits in the total card next to the amount. She starts every Singapore day at Version 1 and gets one step fuller cheeks per expense logged that day (typed or from a favourite; auto recurring entries don't count; deleting/Undo lowers it), up to Version 4. Tap her for a count message.
+- iPhone can't change a Home Screen web app's icon after it's added, so only the in-app hamster grows (her choice).
+- Pictures are made by `scripts/hamster/make_icons.py` (art in `scripts/hamster/draw_hamster.py`, V=1..4 = cheek size).
+- Tests: `tests/hamster.test.ts`, `tests-e2e/hamster.mjs`; Home still fits 430×839 with 3 top categories + 5 recent rows (`fit.mjs`).

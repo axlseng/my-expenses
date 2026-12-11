@@ -8,6 +8,8 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4173/my-expenses/';
 const part = process.argv[2] || 'a';
 const out = process.argv[3] || '/tmp/shots';
 const PROFILE = '/tmp/p7-profile';
+// Part a starts from an empty browser profile; b reuses it (it checks the data survives an update).
+if ((process.argv[2] || 'a') === 'a') (await import('node:fs')).rmSync(PROFILE, { recursive: true, force: true });
 let fails = 0;
 const check = (n, c) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n); };
 const errors = [];
