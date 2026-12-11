@@ -181,3 +181,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.8.8 — Poodle forehead (12 Dec)
 - Poodle portrait: forehead about 18% shorter (head top lowered ~7 px, eyes and below unchanged), per her reference photos. scripts/scene/poodle_forehead.py (one-off, already applied).
+
+## v0.8.9 — Poodle hair and tail (12 Dec)
+- Poodle portrait: slimmer tail (squeezed towards its centre, thin at the tip, background inpainted), a few small tufts on the head outline and faint curly texture on the head and ears (face centre left smooth). scripts/scene/poodle_hair.py (one-off, already applied).
