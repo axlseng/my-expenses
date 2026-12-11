@@ -29,8 +29,12 @@ export function Expenses() {
     navigate(`/expenses?${p.toString()}`, { replace: true, transition });
   };
 
+  // Shrink the doughnut as categories grow so "View All Transactions" stays on screen (430×839).
+  const nCats = summary?.categories.length ?? 0;
+  const doughnutSize = Math.max(140, Math.min(190, 515 - 56 * Math.max(nCats, 1)));
+
   return (
-    <main className="page">
+    <main className={view === 'all' ? 'page' : 'page this-month'}>
       <h1 className="page-title" style={{ marginBottom: 10 }}>
         Expenses
       </h1>
@@ -49,6 +53,7 @@ export function Expenses() {
           <MonthNav month={ym} current={current} onChange={(m, t) => go({ month: m }, t)} />
           <div className="doughnut-wrap">
             <Doughnut
+              size={doughnutSize}
               total={summary?.total ?? 0}
               segments={(summary?.categories ?? []).map((c) => {
                 const cat = lookups.categories.get(c.categoryId) ?? UNKNOWN_CATEGORY;
@@ -87,7 +92,7 @@ export function Expenses() {
               })}
             </ul>
           </section>
-          <div className="form-actions">
+          <div className="form-actions tm-actions">
             <button type="button" className="btn btn-secondary" onClick={() => navigate(`/transactions?month=${ym}`)}>
               View All Transactions
             </button>

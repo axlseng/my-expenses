@@ -10,7 +10,7 @@ export interface DoughnutSegment {
 
 export function Doughnut(props: { segments: DoughnutSegment[]; total: number; size?: number }) {
   const size = props.size ?? 200;
-  const stroke = 26;
+  const stroke = size < 160 ? 20 : 26;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const gap = props.segments.length > 1 ? 2 : 0; // small gap between slices
@@ -46,8 +46,8 @@ export function Doughnut(props: { segments: DoughnutSegment[]; total: number; si
             })}
         </g>
       </svg>
-      <figcaption className="doughnut-center" aria-hidden="true">
-        <span className="label">Total expenses</span>
+      <figcaption className={size < 160 ? 'doughnut-center small' : 'doughnut-center'} aria-hidden="true">
+        <span className="label">{size < 160 ? "Total" : "Total expenses"}</span>
         <span className="value">{formatCents(props.total)}</span>
       </figcaption>
     </figure>

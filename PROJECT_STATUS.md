@@ -68,6 +68,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - All Months made compact: Time Period is one header line (range + count) over the slider; categories became a single horizontally scrolling row of toggle chips with an "All" chip (still real checkboxes underneath). Controls now end at ~240px of a 739px screen. phase4 41/41, phase3 35/35.
 
 ## Tweak after Phase 5 (11 Dec 2026, Charlotte's request)
+- This Month: "View All Transactions" now shows without scrolling. The doughnut shrinks (190px down to 140px) as categories grow and the gaps above the list are tighter; category rows are unchanged. Up to 6 categories fit fully on 430×839; with more, the button sticks just above the bottom bar and the list scrolls under it (`tests-e2e/this-month-fit.mjs N`).
 - Remarks are no longer copied from the Name for recurring expenses and favourites (this replaces her earlier decision 6 "prefill remarks"). Remarks stay empty unless she types them, and expenses created from them carry only those remarks.
 
 ## Phase 5 results (11 Dec 2026)

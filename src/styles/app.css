@@ -2399,3 +2399,42 @@ html[data-nav='fade']::view-transition-new(root) {
 .meta-line + .meta-line {
   margin-top: -6px;
 }
+
+/* This Month: keep "View All Transactions" on screen without scrolling */
+.this-month .month-nav {
+  margin-bottom: 0;
+}
+.this-month .doughnut-wrap {
+  margin: 0 0 4px;
+}
+.this-month .section-head {
+  min-height: 24px;
+  margin-bottom: 0;
+}
+.this-month .tm-actions {
+  margin-top: 8px;
+  position: sticky;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
+  z-index: 5;
+}
+.this-month .tm-actions::before {
+  /* soft fade so rows scrolling underneath don't clash with the button */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -8px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 12px);
+  z-index: -1;
+  pointer-events: none;
+}
+.doughnut-center.small .label {
+  font-size: var(--fs-xs);
+}
+.doughnut-center.small .value {
+  font-size: 1rem;
+}
+.page.this-month {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
+}
