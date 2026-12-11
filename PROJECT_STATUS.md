@@ -169,3 +169,8 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.8.5 — Running Millie colour and length (12 Dec)
 - Fur palette resampled from her Millie design sheet (warm white with peach shadows), Penny's mottled grey texture softened first. Far ear plain white (no inner ear). Body another 10% longer, added only behind the head so the eye and ears keep their shape. Lone dark specks cleaned.
+
+## v0.8.6 — Fix stale build; Millie all cream; frame lower (12 Dec)
+- BUG FOUND: a `tsc -b` run (11 Dec, v0.8.3) emitted .js copies next to every .ts/.tsx and they were committed. Vite resolves .js before .tsx, so v0.8.3–0.8.5 shipped an old HomeScene (old sprite boxes, so Millie's longer body was squashed back). Removed all emitted .js + tsbuildinfo, added "noEmit": true to tsconfig.json and ignore rules. Never run `tsc -b`; use `npm run typecheck`.
+- Running Millie: whole body the same cream as her lower belly (no grey shading left).
+- Poodle frame moved 80 px (design) lower on the wall, out of the iOS status-bar blur (scripts/scene/move_frame.py); Millie's coin sparkle moved down beside her face so it doesn't overlap the frame.

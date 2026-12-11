@@ -40,7 +40,7 @@ const COIN_IDLE: Box = { x: 1048, y: 378, w: 104, h: 127 };
 const LINES_L: Box = { x: 188, y: 198, w: 70, h: 72 };
 const LINES_R: Box = { x: 518, y: 383, w: 64, h: 75 };
 const COIN_LINES: Record<HamsterId, Box> = {
-  millie: { x: 1186, y: 240, w: 76, h: 88 },
+  millie: { x: 1184, y: 298, w: 76, h: 88 },
   penny: { x: 1175, y: 292, w: 76, h: 88 },
 };
 const CLOTH: Box = { x: 1090, y: 575, w: 210, h: 57 };

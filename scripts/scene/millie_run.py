@@ -42,7 +42,7 @@ fur = body & ~pinkish & ~outline
 Ls = cv2.GaussianBlur(L.astype(np.float32), (0, 0), 1.2)
 pl = Ls[fur]; ranks = np.argsort(np.argsort(pl)) / max(len(pl) - 1, 1)
 RS = [0, .08, .24, .52, .84, 1]
-RC = np.array([(214, 182, 166), (229, 201, 184), (239, 212, 198), (244, 229, 210), (248, 237, 220), (252, 246, 234)], float)
+RC = np.array([(238, 222, 204), (243, 231, 214), (246, 237, 222), (248, 240, 226), (250, 243, 230), (252, 247, 236)], float)
 rgb[fur] = np.stack([np.interp(ranks, RS, RC[:, i]) for i in range(3)], -1)
 rgb[outline] = np.array((70, 43, 35)) * (0.75 + 0.25 * (L[outline] / 95.0))[:, None]
 

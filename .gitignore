@@ -10,3 +10,9 @@ backups/
 # Never commit real data exports
 Expenses_Backup_*.json
 Expenses_Export_*.csv
+
+# tsc output must never sit next to the sources (Vite would load it instead of the .ts/.tsx)
+src/**/*.js
+tests/**/*.js
+vite.config.js
+*.tsbuildinfo
