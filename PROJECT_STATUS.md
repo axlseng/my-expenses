@@ -158,3 +158,4 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Home now scrolls a little when full (strips take priority, her call). `fit.mjs` reports Home's height instead of failing.
 - Tests: `tests/scene.test.ts`, `tests-e2e/scene.mjs` (16 checks).
 - v0.8.1 (12 Dec, her notes): smoother wheel (round spokes picture, no clipping, GPU transform, 2.4 s per turn, turns anticlockwise under right-facing runners); Millie's orange is now a streak from her left ear (viewer's right) to her eye on all three pictures (`scripts/scene/streak.py`); Millie peeking and running are mirrored so the streak is on the correct side.
+- v0.8.2 (12 Dec): Millie runs to the left again (opposite Penny; wheel turns clockwise for her), levelled by 9°; ruby red eyes on all Millie pictures (`scripts/scene/millie_fix.py`).

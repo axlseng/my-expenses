@@ -27,7 +27,7 @@ const inBox = (b: Box, p: Box): CSSProperties => ({
 });
 
 const SPRITES: Record<string, Box> = {
-  'millie-wheel': { x: 293.5, y: 324, w: 173, h: 150 },
+  'millie-wheel': { x: 292, y: 323, w: 176, h: 151 },
   'penny-wheel': { x: 267, y: 326, w: 207, h: 150 },
   'millie-coin': { x: 1017, y: 276, w: 169, h: 226 },
   'penny-coin': { x: 1022.5, y: 333, w: 163, h: 170 },
@@ -83,7 +83,8 @@ export function HomeScene() {
 
       {runner && (
         <>
-          <div className="scene-disk" style={box(DISK, 1)}>
+          {/* Penny runs to the right (wheel turns anticlockwise), Millie to the left (clockwise) */}
+          <div className={`scene-disk${runner === 'millie' ? ' cw' : ''}`} style={box(DISK, 1)}>
             <img src={`${A}wheel-spokes.png`} alt="" draggable={false} />
           </div>
           <img className="scene-lines" src={`${A}wheel-lines-left.png`} alt="" style={box(LINES_L, 2)} />

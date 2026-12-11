@@ -2647,7 +2647,7 @@ html[data-nav='fade']::view-transition-new(root) {
   height: 102.29%;
   will-change: transform;
   transform: translateZ(0);
-  /* both runners face right, so the wheel turns anticlockwise under their feet */
+  /* Penny faces right: anticlockwise; Millie faces left: clockwise (.cw) */
   animation: scene-spin 2.4s linear infinite;
 }
 .scene-door {
@@ -2684,6 +2684,13 @@ html[data-nav='fade']::view-transition-new(root) {
 }
 .scene-heart {
   animation: scene-heart 1s ease-out forwards;
+}
+.scene-disk.cw img {
+  animation-name: scene-spin-cw;
+}
+@keyframes scene-spin-cw {
+  from { transform: translateZ(0) rotate(0deg); }
+  to { transform: translateZ(0) rotate(360deg); }
 }
 @keyframes scene-spin {
   from { transform: translateZ(0) rotate(0deg); }
