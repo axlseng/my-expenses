@@ -30,14 +30,15 @@ def ruby_eyes(im):
     print('  eyes recoloured:', len(eyes))
     return Image.fromarray(np.dstack([rgb, a[..., 3]]).astype(np.uint8), 'RGBA')
 
-# running: mirror back (faces left, opposite to Penny) and level her out
-run = Image.open(f'{OUT}/millie-wheel.png').transpose(Image.FLIP_LEFT_RIGHT)
-import sys
-ang = float(sys.argv[1]) if len(sys.argv) > 1 else 9
-w0, h0 = run.size
-run = run.rotate(ang, resample=Image.NEAREST, expand=True)
-bb = run.getbbox(); run = run.crop(bb)
-print('run size', run.size, 'from', (w0, h0))
-ruby_eyes(run).save(f'{OUT}/millie-wheel-new.png')
-for n in ('millie-coin', 'millie-peek'):
-    print(n); ruby_eyes(Image.open(f'{OUT}/{n}.png')).save(f'{OUT}/{n}-new.png')
+if __name__ == '__main__':
+    # running: mirror back (faces left, opposite to Penny) and level her out
+    run = Image.open(f'{OUT}/millie-wheel.png').transpose(Image.FLIP_LEFT_RIGHT)
+    import sys
+    ang = float(sys.argv[1]) if len(sys.argv) > 1 else 9
+    w0, h0 = run.size
+    run = run.rotate(ang, resample=Image.NEAREST, expand=True)
+    bb = run.getbbox(); run = run.crop(bb)
+    print('run size', run.size, 'from', (w0, h0))
+    ruby_eyes(run).save(f'{OUT}/millie-wheel-new.png')
+    for n in ('millie-coin', 'millie-peek'):
+        print(n); ruby_eyes(Image.open(f'{OUT}/{n}.png')).save(f'{OUT}/{n}-new.png')

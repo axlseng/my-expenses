@@ -159,3 +159,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Tests: `tests/scene.test.ts`, `tests-e2e/scene.mjs` (16 checks).
 - v0.8.1 (12 Dec, her notes): smoother wheel (round spokes picture, no clipping, GPU transform, 2.4 s per turn, turns anticlockwise under right-facing runners); Millie's orange is now a streak from her left ear (viewer's right) to her eye on all three pictures (`scripts/scene/streak.py`); Millie peeking and running are mirrored so the streak is on the correct side.
 - v0.8.2 (12 Dec): Millie runs to the left again (opposite Penny; wheel turns clockwise for her), levelled by 9°; ruby red eyes on all Millie pictures (`scripts/scene/millie_fix.py`).
+
+## v0.8.3 — Millie stretches out on the wheel (11 Dec)
+- Running Millie rebuilt from Penny's stretched running pose in the mock-up, recoloured to Millie's cream with dark outline, ruby eye and ear-to-eye streak (scripts/scene/millie_run.py). Back leg now extended; faces left, wheel turns clockwise.

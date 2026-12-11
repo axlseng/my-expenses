@@ -89,8 +89,9 @@ def process(name, im, flip=False, manual=None):
     Image.fromarray(out, 'RGBA').save(f'{OUT}/{name}.png')
     print(name, 'S', S.round(), 'E', E.round(), 'er', er)
 
-for n in ('millie-coin', 'millie-peek', 'millie-wheel'):
-    if not os.path.exists(f'{OUT}/orig-{n}.png'): shutil.copy(f'{OUT}/{n}.png', f'{OUT}/orig-{n}.png')
-process('millie-coin', Image.open(f'{OUT}/orig-millie-coin.png'))
-process('millie-peek', Image.open(f'{OUT}/orig-millie-peek.png'), flip=True)
-process('millie-wheel', Image.open(f'{OUT}/orig-millie-wheel.png'), flip=True, manual=((76, 37), (115, 50), 8.5))
+if __name__ == '__main__':
+    for n in ('millie-coin', 'millie-peek', 'millie-wheel'):
+        if not os.path.exists(f'{OUT}/orig-{n}.png'): shutil.copy(f'{OUT}/{n}.png', f'{OUT}/orig-{n}.png')
+    process('millie-coin', Image.open(f'{OUT}/orig-millie-coin.png'))
+    process('millie-peek', Image.open(f'{OUT}/orig-millie-peek.png'), flip=True)
+    process('millie-wheel', Image.open(f'{OUT}/orig-millie-wheel.png'), flip=True, manual=((76, 37), (115, 50), 8.5))
