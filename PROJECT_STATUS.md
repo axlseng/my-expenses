@@ -69,7 +69,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 
 ## Phase 6 results (11 Dec 2026)
 - `npm test` 141/141 (adds 21: file naming, full snapshot contents, round trip into a clean separate database with identical records and ledger, deleted occurrence stays deleted after restore and catch-up happens once, no seeding over restore, rejections for non-JSON, other files, newer version, missing reference, duplicate ID, bad/fractional amount, bad date, bad colour, ledger without its expense, missing list, simulated mid-restore failure leaves data identical, last-used payment repair, CSV quoting/formula/BOM/all-months/archived, reminder 7-day/first-use/Later/toggle).
-- `tests-e2e/phase6.mjs` (430×839): 33/33 incl. screen fits one page, backup download + contents, CSV download + escaping, restore review counts, cancel keeps data, restore replaces data and returns Home, corrupt/newer/broken files rejected with data unchanged, reminder on Home only, Later, toggle off.
+- `tests-e2e/phase6.mjs` (430×839): 35/35 incl. screen fits one page, backup download + contents, CSV download + escaping, restore review counts, cancel keeps data, restore replaces data and returns Home, corrupt/newer/broken files rejected with data unchanged, reminder on Home only, Later, toggle off.
 - Regression: phase2-5 and fit pass.
 - Not testable here: the real iPhone share sheet → Save to Files → iCloud Drive, and picking the file back from iCloud. Charlotte must do this once before real logging.
 
