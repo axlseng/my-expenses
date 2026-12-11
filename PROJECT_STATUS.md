@@ -162,3 +162,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.8.3 — Millie stretches out on the wheel (11 Dec)
 - Running Millie rebuilt from Penny's stretched running pose in the mock-up, recoloured to Millie's cream with dark outline, ruby eye and ear-to-eye streak (scripts/scene/millie_run.py). Back leg now extended; faces left, wheel turns clockwise.
+
+## v0.8.4 — Millie's colours on the wheel; clear status bar (12 Dec)
+- Running Millie: Millie's own cream (palette from the coin Millie, no more Penny grey), pink paws, feet, ears and nose, far ear added, body 10% longer (Syrian). scripts/scene/millie_run.py.
+- iOS 26+/27 blurred the top of the page under the status bar in the Home Screen app. Fix: an opaque fixed `.status-shield` bar (index.html) covering exactly env(safe-area-inset-top) in the page colour, which makes WebKit use a solid edge instead of the blur (see github.com/rexdotsh/ios-pwa-top-blur). Status-bar meta stays "black", so no reinstall needed.

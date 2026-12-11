@@ -12,8 +12,23 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <title>My Expenses</title>
+    <style>
+      /* iOS 26+ blurs whatever sits under the status bar in a Home Screen app, unless a wide,
+         opaque, fixed bar is at the very top. This bar covers just the status-bar area. */
+      .status-shield {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top);
+        background-color: #111111;
+        z-index: 1000;
+        pointer-events: none;
+      }
+    </style>
   </head>
   <body>
+    <div class="status-shield" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
