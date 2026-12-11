@@ -2637,17 +2637,18 @@ html[data-nav='fade']::view-transition-new(root) {
   /* hangs over the top of the total card */
   z-index: 4;
 }
-.scene-disk {
-  border-radius: 50%;
-  overflow: hidden;
-}
 .scene-disk img {
+  /* the spokes picture is already round (r = 131), so no clipping is needed:
+     the spin stays on the GPU and runs smoothly */
   position: absolute;
   left: -1.145%;
   top: -1.145%;
   width: 102.29%;
   height: 102.29%;
-  animation: scene-spin 1.1s linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
+  /* both runners face right, so the wheel turns anticlockwise under their feet */
+  animation: scene-spin 2.4s linear infinite;
 }
 .scene-door {
   overflow: hidden;
@@ -2666,7 +2667,7 @@ html[data-nav='fade']::view-transition-new(root) {
   height: 100%;
 }
 .scene-slot.running .scene-hamster img {
-  animation: scene-run 0.36s steps(2, jump-none) infinite;
+  animation: scene-run 0.3s ease-in-out infinite alternate;
 }
 .scene-lines {
   animation: scene-blink 0.5s steps(2, jump-none) infinite;
@@ -2685,7 +2686,8 @@ html[data-nav='fade']::view-transition-new(root) {
   animation: scene-heart 1s ease-out forwards;
 }
 @keyframes scene-spin {
-  to { transform: rotate(360deg); }
+  from { transform: translateZ(0) rotate(0deg); }
+  to { transform: translateZ(0) rotate(-360deg); }
 }
 @keyframes scene-run {
   from { transform: translateY(0); }
