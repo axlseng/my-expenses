@@ -15,7 +15,8 @@ const store = createStore<ToastData | null>(null);
 let seq = 0;
 
 export function showToast(t: Omit<ToastData, 'id' | 'durationMs'> & { durationMs?: number }): void {
-  store.set({ durationMs: 6000, ...t, id: ++seq });
+  // Charlotte's choice: messages (incl. Undo) last 3 s; errors stay longer so they can be read.
+  store.set({ durationMs: t.tone === 'error' ? 6000 : 3000, ...t, id: ++seq });
 }
 
 export function hideToast(): void {

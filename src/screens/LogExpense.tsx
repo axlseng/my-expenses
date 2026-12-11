@@ -124,7 +124,7 @@ export function LogExpense() {
             setDraft(savedDraft);
             window.dispatchEvent(new Event('my-expenses:draft-restored'));
             navigate('/log', { force: true, state: returnTo ? { returnTo } : undefined, transition: 'fade' });
-            showToast({ message: 'Expense removed. Your entry is back in the form.', durationMs: 3500 });
+            showToast({ message: 'Expense removed. Your entry is back in the form.', durationMs: 3000 });
           } catch (e) {
             showToast({ message: describeError(e), tone: 'error' });
           }
