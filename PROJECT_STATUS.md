@@ -174,3 +174,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - BUG FOUND: a `tsc -b` run (11 Dec, v0.8.3) emitted .js copies next to every .ts/.tsx and they were committed. Vite resolves .js before .tsx, so v0.8.3–0.8.5 shipped an old HomeScene (old sprite boxes, so Millie's longer body was squashed back). Removed all emitted .js + tsbuildinfo, added "noEmit": true to tsconfig.json and ignore rules. Never run `tsc -b`; use `npm run typecheck`.
 - Running Millie: whole body the same cream as her lower belly (no grey shading left).
 - Poodle frame moved 80 px (design) lower on the wall, out of the iOS status-bar blur (scripts/scene/move_frame.py); Millie's coin sparkle moved down beside her face so it doesn't overlap the frame.
+
+## v0.8.7 — Tidy-ups (12 Dec)
+- Removed the status-shield strip: it did not stop the iOS 27 status-bar blur on her phone (she confirmed). The frame stays lower instead.
+- Coin Millie: removed the faint greyer disc and rim left on her forehead from the old patch; streak untouched. Poodle portrait: white spots in/around the mouth painted face brown. scripts/scene/fix_spots.py (one-off, already applied to the PNGs).
