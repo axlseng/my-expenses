@@ -178,3 +178,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 ## v0.8.7 — Tidy-ups (12 Dec)
 - Removed the status-shield strip: it did not stop the iOS 27 status-bar blur on her phone (she confirmed). The frame stays lower instead.
 - Coin Millie: removed the faint greyer disc and rim left on her forehead from the old patch; streak untouched. Poodle portrait: white spots in/around the mouth painted face brown. scripts/scene/fix_spots.py (one-off, already applied to the PNGs).
+
+## v0.8.8 — Poodle forehead (12 Dec)
+- Poodle portrait: forehead about 18% shorter (head top lowered ~7 px, eyes and below unchanged), per her reference photos. scripts/scene/poodle_forehead.py (one-off, already applied).
