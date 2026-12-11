@@ -43,7 +43,10 @@ await settle();
 
 check('13 timeline ticks', (await page.$$('.range-tick')).length === 13);
 check('default 6 months', (await text('.range-count')) === '6 months');
-check('ends Jul 2026 – Dec 2026', (await text('.range-ends')).replace(/\s+/g, ' ') === 'Jul 2026 Dec 2026');
+check('ends Jul 2026 – Dec 2026', (await text('.range-ends')) === 'Jul 2026 – Dec 2026');
+const topEnd = await page.evaluate(() => ({ b: document.querySelector('.am-cats').getBoundingClientRect().bottom, h: window.innerHeight }));
+console.log('controls end at', topEnd);
+check('time period + categories fit in the top ~40% of the screen', topEnd.b <= topEnd.h * 0.4);
 check('year markers 2025 and 2026', (await text('.range-years')).includes('\u201925') && (await text('.range-years')).includes('\u201926'));
 check('6 bars Jul..Dec', JSON.stringify(await slots()) === JSON.stringify(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']));
 check('current month bar faded + asterisk', !!(await page.$('.mbar-slot[data-month="2026-12"] .mbar.current')) && (await text('.mbars-x')).includes('Dec*'));
@@ -109,12 +112,12 @@ await page.waitForTimeout(150);
 check('Food only average (60+0+300)/3 = S$120.00', (await avg()) === 'S$120.00');
 check('single category → plain bars (1 segment in Sep)', (await page.$$('.mbar-slot[data-month="2026-09"] .mbar-seg')).length === 1);
 check('context says 1 of 4 categories', (await text('.am-avg .sub')).includes('1 of 4 categories'));
-await page.click('text=Select all');
+await page.click('.am-all');
 await page.waitForTimeout(150);
-await page.click('text=Deselect all');
+await page.click('.am-all');
 await page.waitForTimeout(150);
 check('deselect all → empty chart state', (await text('.am-chart')).includes('No categories selected') && (await avg()) === '—');
-await page.click('text=Select all');
+await page.click('.am-all');
 await page.waitForTimeout(150);
 check('select all restores', (await slots()).length === 4 && (await avg()) === 'S$133.33');
 

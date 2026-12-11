@@ -95,32 +95,31 @@ export function AllMonths() {
         }}
       />
 
-      <section className="am-cats" aria-labelledby="am-cats-head">
-        <div className="section-head">
-          <h2 id="am-cats-head">Categories</h2>
-          <button type="button" className="link-btn" onClick={() => write({ off: allOn ? new Set(cats.map((c) => c.id)) : new Set() })}>
-            {allOn ? 'Deselect all' : 'Select all'}
-          </button>
-        </div>
-        <div className="am-cat-grid">
-          {cats.map((c) => (
-            <label key={c.id} className="check-row am-cat">
-              <input type="checkbox" checked={!off.has(c.id)} onChange={() => toggle(c.id)} />
-              <span className="check-box" aria-hidden="true" />
-              <span className="dot" style={{ background: c.colour }} aria-hidden="true" />
-              <span className="am-cat-name">
-                {c.name}
-                {c.archived && <span className="dropdown-hint"> (archived)</span>}
-              </span>
-            </label>
-          ))}
-        </div>
-      </section>
+      <div className="am-cats" role="group" aria-label="Categories to compare">
+        <button
+          type="button"
+          className={`am-cat am-all${allOn ? ' on' : ''}`}
+          aria-label={allOn ? 'Deselect all categories' : 'Select all categories'}
+          onClick={() => write({ off: allOn ? new Set(cats.map((c) => c.id)) : new Set() })}
+        >
+          All
+        </button>
+        {cats.map((c) => (
+          <label key={c.id} className={`am-cat${off.has(c.id) ? '' : ' on'}`}>
+            <input type="checkbox" checked={!off.has(c.id)} onChange={() => toggle(c.id)} />
+            <span className="dot" style={{ background: c.colour }} aria-hidden="true" />
+            <span className="am-cat-name">
+              {c.name}
+              {c.archived && <span className="dropdown-hint"> (archived)</span>}
+            </span>
+          </label>
+        ))}
+      </div>
 
       <section className="am-chart" aria-labelledby="am-chart-head">
-        <div className="section-head">
+        <div className="am-chart-head">
           <h2 id="am-chart-head">Monthly Spending</h2>
-          <span className="meta-line">SGD</span>
+          <span>SGD</span>
         </div>
         {selectedCats.length === 0 ? (
           <div className="empty">No categories selected. Tick at least one category to see the chart.</div>

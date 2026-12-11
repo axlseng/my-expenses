@@ -101,13 +101,13 @@ export function RangeSlider(props: {
     <section className="range" aria-labelledby="range-head">
       <div className="range-head">
         <h2 id="range-head">Time Period</h2>
+        <span className="range-ends">
+          {formatYearMonthShort(months[from]!)}
+          {from !== to && ` – ${formatYearMonthShort(months[to]!)}`}
+        </span>
         <span className="range-count">
           {count} {count === 1 ? 'month' : 'months'}
         </span>
-      </div>
-      <div className="range-ends">
-        <span>{formatYearMonthShort(months[from]!)}</span>
-        <span>{formatYearMonthShort(months[to]!)}</span>
       </div>
       <div
         className="range-track-wrap"

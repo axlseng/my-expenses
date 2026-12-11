@@ -8,8 +8,10 @@ import { flushSync } from 'react-dom';
 /**
  * How the screen change should look. 'forward' slides the new screen in from the right,
  * 'back' from the left, 'fade' cross-fades (tab switches), 'none' changes instantly.
+ * 'month-forward' / 'month-back' slide only the content: the title, tabs, month arrows
+ * (and on Transactions the search and filters) stay still.
  */
-export type NavTransition = 'forward' | 'back' | 'fade' | 'none';
+export type NavTransition = 'forward' | 'back' | 'fade' | 'none' | 'month-forward' | 'month-back';
 
 type VTDocument = Document & { startViewTransition?: (cb: () => void) => unknown };
 

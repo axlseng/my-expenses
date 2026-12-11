@@ -60,6 +60,10 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `phase4.mjs`, `fit.mjs` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
 
+## Tweaks after Phase 4 (11 Dec 2026, Charlotte's request)
+- Month arrows (This Month and Transactions): only the content slides; the title, This Month/All Months tabs, month arrows (and on Transactions the header, search and filter chips) stay still. Done with per-element view-transition names that apply only during month changes.
+- All Months made compact: Time Period is one header line (range + count) over the slider; categories became a single horizontally scrolling row of toggle chips with an "All" chip (still real checkboxes underneath). Controls now end at ~240px of a 739px screen. phase4 41/41, phase3 35/35.
+
 ## Phase 4 results (11 Dec 2026)
 - `npm test` 96/96 (adds 13-month window incl. January rollover, month status, selected totals, spec average example 100/0/300 + current 500 = S$133.33, partial-first exclusion, axis scale, range clamping).
 - `tests-e2e/phase4.mjs` (iPhone 15 Pro Max, then 375px): 40/40 incl. default Jul-Dec, Home key to 13 months, mouse drag live update, handles can't cross, overlapping handles expand by direction, Food-only average, deselect-all empty state, tap = hint only, hold-and-slide Sep → Oct → Nov, breakdown opens November with all categories, Back restores range/filter/selection, no horizontal overflow with 13 bars.

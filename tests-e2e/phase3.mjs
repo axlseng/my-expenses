@@ -178,7 +178,14 @@ check('cleared again', (await total()) === 'S$107.40' && (await page.inputValue(
 await page.click('button[aria-label="Previous month"]');
 await page.waitForTimeout(300);
 check('November total 99.99', (await total()) === 'S$99.99');
-check('previous month slides back', (await page.evaluate(() => window.__vt.at(-1))) === 'back');
+check('previous month slides back', (await page.evaluate(() => window.__vt.at(-1))) === 'month-back');
+check('during month slides the header, arrows, search and filters stay still', await page.evaluate(() => {
+  document.documentElement.dataset.nav = 'month-back';
+  const n = (s) => getComputedStyle(document.querySelector(s)).viewTransitionName;
+  const ok = n('.subpage-header') === 'vt-head' && n('.month-nav') === 'vt-month' && n('.search-box') === 'vt-search' && n('.chips') === 'vt-chips' && n('.total-strip') === 'none';
+  delete document.documentElement.dataset.nav;
+  return ok;
+}));
 check('next enabled in Nov', !(await page.isDisabled('button[aria-label="Next month"]')));
 await page.click('button[aria-label="Next month"]');
 await page.waitForTimeout(300);
