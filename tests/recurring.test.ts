@@ -140,6 +140,31 @@ describe('catch-up while the app was closed (1 Jan – 10 Mar 2027)', () => {
   });
 });
 
+describe('failed commit', () => {
+  it('a failed write records nothing, and the next run generates each occurrence exactly once', async () => {
+    const { db, input } = await setup();
+    at('2026-12-25');
+    await createSchedule(db, input({ name: 'Gym', rule: 'first' }), {}, '2026-12-25');
+    at('2027-02-10');
+    let failNext = true;
+    const hook = () => {
+      if (failNext) {
+        failNext = false;
+        throw new Error('Simulated disk error');
+      }
+    };
+    db.transactions.hook('creating', hook);
+    await expect(reconcileRecurring(db, '2027-02-10')).rejects.toThrow();
+    expect(await recurringTx(db)).toHaveLength(0);
+    expect(await db.occurrences.count()).toBe(0);
+    await reconcileRecurring(db, '2027-02-10');
+    await reconcileRecurring(db, '2027-02-10');
+    db.transactions.hook('creating').unsubscribe(hook);
+    expect((await recurringTx(db)).map((t) => t.transactionDate).sort()).toEqual(['2027-01-01', '2027-02-01']);
+    expect(await db.occurrences.count()).toBe(2);
+  });
+});
+
 describe('ledger: delete, undo, edits', () => {
   it('a deleted occurrence stays deleted; undo restores the same record and ledger', async () => {
     const { db, input } = await setup();

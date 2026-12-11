@@ -8,7 +8,7 @@ import pkg from './package.json';
 // Routing uses the URL hash, so page reloads never hit a missing file.
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_TIME__: JSON.stringify(Date.now()) },
   plugins: [
     react(),
     VitePWA({

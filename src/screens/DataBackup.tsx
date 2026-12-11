@@ -187,6 +187,10 @@ export function DataBackup() {
         </div>
       </div>
 
+      <p className="app-version">
+        App version {APP_VERSION} · updated {stamp(__BUILD_TIME__)}
+      </p>
+
       <input
         ref={fileRef}
         type="file"
