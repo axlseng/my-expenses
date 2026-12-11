@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { RecurringReconciler } from './components/RecurringReconciler';
+import { BackupReminder } from './components/BackupReminder';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import type { ExpensesDB } from './db/database';
@@ -105,6 +106,7 @@ export function App() {
           <Routes />
         </div>
         <RecurringReconciler />
+        <BackupReminder />
         <BottomNav />
         <UpdatePrompt />
         <ToastHost />

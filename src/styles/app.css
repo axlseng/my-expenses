@@ -2438,3 +2438,153 @@ html[data-nav='fade']::view-transition-new(root) {
 .page.this-month {
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
 }
+
+/* ---------- Phase 6: Data & Backup ---------- */
+.data-card {
+  padding: 12px 14px;
+}
+.data-card + .data-card {
+  margin-top: 10px;
+}
+.data-card h2 {
+  font-size: var(--fs-md);
+  margin: 0 0 2px;
+}
+.data-note {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+.data-note.warn {
+  color: var(--warning, #e0b46c);
+}
+.data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+  margin-top: 6px;
+}
+.data-cell,
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--fs-sm);
+}
+.data-cell span,
+.data-row span {
+  color: var(--text-2);
+}
+.data-row {
+  font-size: var(--fs);
+}
+.data-main-btn {
+  margin-top: 12px;
+}
+.data-group {
+  margin-top: 12px;
+}
+.group-item.compact {
+  min-height: 56px;
+  padding: 10px 14px;
+}
+.group-item:disabled {
+  opacity: 0.6;
+}
+.toggle-row {
+  cursor: default;
+}
+.switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--surface-3);
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+.switch[aria-checked='true']::after {
+  transform: translateX(20px);
+}
+.ready-file {
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.ready-name {
+  font-weight: 600;
+  word-break: break-all;
+}
+.ready-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.ready-steps strong,
+.restore-file strong {
+  color: var(--text);
+}
+.restore-file {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  margin: 0 0 8px;
+  word-break: break-all;
+}
+.restore-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  margin-bottom: 8px;
+}
+.restore-table th {
+  color: var(--text-2);
+  font-weight: 500;
+  text-align: right;
+  padding: 2px 0;
+}
+.restore-table td {
+  padding: 4px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.restore-table td:first-child {
+  text-align: left;
+  color: var(--text-2);
+}
+.restore-warn {
+  color: #ffb4b4;
+  font-size: var(--fs-sm);
+  margin: 0 0 10px;
+}
+.backup-banner .msg {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.backup-banner .banner-primary {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  padding: 0 12px;
+  min-height: 38px;
+}

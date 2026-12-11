@@ -6,3 +6,7 @@ dev-dist/
 *_Backup_*.json
 Expenses_*.csv
 backups/
+
+# Never commit real data exports
+Expenses_Backup_*.json
+Expenses_Export_*.csv
