@@ -26,6 +26,8 @@ export function MonthlyBars(props: {
   categories: Category[]; // selected, in stack order (first = bottom)
   status: (ym: YearMonth) => MonthStatus;
   selected: YearMonth | null;
+  /** Plot height in px. */
+  height?: number;
   /** Live while sliding. */
   onScrub: (ym: YearMonth) => void;
   /** Finger lifted (or key pressed): keep this month selected. */
@@ -166,7 +168,7 @@ export function MonthlyBars(props: {
 
   return (
     <div className="mbars">
-      <div className="mbars-plot">
+      <div className="mbars-plot" style={props.height ? { height: props.height } : undefined}>
         <div className="mbars-axis" aria-hidden="true">
           {ticks.map((v) => (
             <span key={v} style={{ bottom: `${(v / max) * 100}%` }}>

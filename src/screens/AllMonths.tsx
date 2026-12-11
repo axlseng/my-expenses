@@ -75,6 +75,17 @@ export function AllMonths() {
     write({ off: next });
   };
 
+  // One row per selected category that has spending somewhere in the chosen range, in the same
+  // order as the chart's stack, so rows stay put while sliding from month to month.
+  const rowCats = selectedCats.filter((c) => range.some((ym) => status(ym) !== 'nodata' && (totals.get(ym)?.get(c.id) ?? 0) !== 0));
+  const catAverage = (id: string) => {
+    const r = averageCompleted(range, totals, new Set([id]), current, trackingStart);
+    return r.averageCents === null ? null : Math.round(r.averageCents);
+  };
+  // Many rows: rows get slimmer and the chart shorter, so chart + rows + average stay on one screen.
+  const rowH = rowCats.length <= 8 ? 20 : rowCats.length <= 11 ? 18 : 16;
+  const plotHeight = Math.max(90, Math.min(170, 270 - rowCats.length * rowH));
+
   const notes: string[] = [];
   if (range.includes(current)) notes.push('* month to date');
   const partial = range.find((ym) => status(ym) === 'partial');
@@ -130,6 +141,7 @@ export function AllMonths() {
             categories={selectedCats}
             status={status}
             selected={selectedMonth}
+            height={plotHeight}
             onScrub={(ym) => setScrubSel(ym)}
             onSelect={(ym) => {
               setScrubSel(null);
@@ -144,12 +156,16 @@ export function AllMonths() {
         ym={selectedCats.length > 0 ? selectedMonth : null}
         status={selectedMonth ? status(selectedMonth) : 'complete'}
         trackingStart={trackingStart}
-        lines={
-          selectedMonth
-            ? selectedCats.map((c) => ({ cat: c, cents: totals.get(selectedMonth)?.get(c.id) ?? 0 })).filter((l) => l.cents !== 0)
-            : []
-        }
-        total={selectedMonth ? selectedTotal(totals, selectedMonth, selSet) : 0}
+        rowHeight={rowH}
+        rows={rowCats.map((c) => ({
+          cat: c,
+          cents: selectedMonth
+            ? status(selectedMonth) === 'nodata'
+              ? null
+              : (totals.get(selectedMonth)?.get(c.id) ?? 0)
+            : catAverage(c.id),
+        }))}
+        total={selectedMonth ? selectedTotal(totals, selectedMonth, selSet) : null}
         avgCents={selectedCats.length === 0 ? null : avg.averageCents}
         avgSub={
           selectedCats.length === 0
@@ -164,87 +180,72 @@ export function AllMonths() {
   );
 }
 
-/** How many category lines fit in the panel (2 columns × 5 rows) before "+N more". */
-const MAX_LINES = 10;
-
 /**
- * Fixed-size panel under the chart. Nothing selected: the average and a hint.
- * A month selected (or being slid over): that month's breakdown, its total, the average
- * and View Monthly Breakdown, all in the same space so nothing below the chart moves.
+ * Panel under the chart, one category per row in a fixed order.
+ * Nothing selected: each category's average per completed month.
+ * A month selected (or being slid over): that month's amounts and total, plus the average.
  */
 function InfoPanel(props: {
   ym: YearMonth | null;
   status: ReturnType<typeof monthStatus>;
   trackingStart: string | undefined;
-  lines: Array<{ cat: { id: string; name: string; colour: string }; cents: number }>;
-  total: number;
+  rows: Array<{ cat: { id: string; name: string; colour: string }; cents: number | null }>;
+  rowHeight: number;
+  total: number | null;
   avgCents: number | null;
   avgSub: string;
   onClose: () => void;
 }) {
   const { ym, status } = props;
   const avgText = props.avgCents === null ? '—' : formatCents(Math.round(props.avgCents));
-  if (!ym) {
-    return (
-      <section className="card am-panel am-panel-idle am-avg" aria-live="polite">
-        <div className="label">Average monthly spending</div>
-        <div className="amount">{avgText}</div>
-        <div className="sub">{props.avgSub}</div>
-        <p className="am-hint">Press and hold the chart, then slide to see each month</p>
-      </section>
-    );
-  }
-  const sorted = [...props.lines].sort((a, b) => b.cents - a.cents);
-  const shown = sorted.length > MAX_LINES ? sorted.slice(0, MAX_LINES - 1) : sorted;
-  const rest = sorted.slice(shown.length);
+  const sub = !ym
+    ? 'Hold and slide on the chart to see a month'
+    : status === 'current'
+      ? 'Month to date'
+      : status === 'partial' && props.trackingStart
+        ? `Tracking started ${formatDDMMYYYY(props.trackingStart)}`
+        : status === 'nodata'
+          ? 'No data: before you started tracking'
+          : 'Selected categories';
   return (
-    <section className="card am-panel am-detail" aria-label={`${formatYearMonth(ym)} breakdown`} aria-live="polite">
+    <section className={`card am-panel${ym ? ' am-detail' : ' am-panel-idle'}`} aria-label={ym ? `${formatYearMonth(ym)} breakdown` : 'Monthly averages'} aria-live="polite">
       <div className="am-detail-head">
-        <div className="am-detail-title">{formatYearMonth(ym)}</div>
-        {status !== 'nodata' && <div className="am-total">{formatCents(props.total)}</div>}
-        <button type="button" className="am-close" aria-label="Close breakdown" onClick={props.onClose}>
-          <CloseIcon width={18} height={18} />
-        </button>
-      </div>
-      <div className="sub am-detail-sub">
-        {status === 'current'
-          ? 'Month to date'
-          : status === 'partial' && props.trackingStart
-            ? `Tracking started ${formatDDMMYYYY(props.trackingStart)}`
-            : status === 'nodata'
-              ? ''
-              : 'Selected categories'}
-      </div>
-      <div className="am-lines-box">
-        {status === 'nodata' ? (
-          <p className="meta-line">No data. This month is before you started tracking.</p>
-        ) : sorted.length === 0 ? (
-          <p className="meta-line">No spending in the selected categories.</p>
-        ) : (
-          <ul className="am-lines">
-            {shown.map((l) => (
-              <li key={l.cat.id}>
-                <span className="dot" style={{ background: l.cat.colour }} aria-hidden="true" />
-                <span className="name">{l.cat.name}</span>
-                <span className="amt">{formatCents(l.cents)}</span>
-              </li>
-            ))}
-            {rest.length > 0 && (
-              <li className="more">
-                <span className="name">+{rest.length} more</span>
-                <span className="amt">{formatCents(rest.reduce((a, l) => a + l.cents, 0))}</span>
-              </li>
-            )}
-          </ul>
+        <div className="am-detail-title">{ym ? formatYearMonth(ym) : 'Monthly average by category'}</div>
+        {ym && status !== 'nodata' && props.total !== null && <div className="am-total">{formatCents(props.total)}</div>}
+        {ym && (
+          <button type="button" className="am-close" aria-label="Close breakdown" onClick={props.onClose}>
+            <CloseIcon width={18} height={18} />
+          </button>
         )}
       </div>
-      <div className="am-avg am-avg-line">
-        <span className="label">Avg monthly</span> <span className="amount">{avgText}</span>
-        <span className="sub"> · {props.avgSub}</span>
+      <div className="am-detail-sub">
+        <span className="sub">{sub}</span>
+        {ym && (
+          <button type="button" className="am-breakdown-link" onClick={() => navigate(`/expenses?month=${ym}`)}>
+            View Monthly Breakdown ›
+          </button>
+        )}
       </div>
-      <button type="button" className="btn btn-secondary am-breakdown-btn" onClick={() => navigate(`/expenses?month=${ym}`)}>
-        View Monthly Breakdown
-      </button>
+      {props.rows.length === 0 ? (
+        <p className="meta-line">No spending in the selected categories for this period.</p>
+      ) : (
+        <ul className={`am-lines${props.rowHeight < 20 ? ' compact' : ''}`} style={{ ['--row-h' as string]: `${props.rowHeight}px` }}>
+          {props.rows.map((l) => (
+            <li key={l.cat.id} className={l.cents ? '' : 'zero'}>
+              <span className="dot" style={{ background: l.cat.colour }} aria-hidden="true" />
+              <span className="name">{l.cat.name}</span>
+              <span className="amt">{l.cents === null ? '—' : formatCents(l.cents)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="am-avg am-avg-row">
+        <div>
+          <div className="label">Average monthly spending</div>
+          <div className="sub">{props.avgSub}</div>
+        </div>
+        <div className="amount">{avgText}</div>
+      </div>
     </section>
   );
 }

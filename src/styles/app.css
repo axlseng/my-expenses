@@ -2019,13 +2019,12 @@ html[data-nav='fade']::view-transition-new(root) {
   font-size: var(--fs-xs);
 }
 
-/* All Months: one fixed-size panel under the chart, so sliding across bars never moves the page. */
+/* All Months: the panel under the chart (one category per row, fixed order). */
 .am-chart .mbars-plot {
-  height: 160px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .am-notes {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-size: 0.6875rem;
   color: var(--text-3);
   white-space: nowrap;
@@ -2033,22 +2032,16 @@ html[data-nav='fade']::view-transition-new(root) {
   text-overflow: ellipsis;
 }
 .am-panel {
-  margin: 8px 0 0;
-  padding: 10px 14px 12px;
-  height: 250px;
+  margin: 4px 0 0;
+  padding: 8px 14px;
   display: flex;
   flex-direction: column;
-}
-.am-panel-idle {
-  justify-content: center;
-}
-.am-panel-idle .am-hint {
-  margin-top: 14px;
 }
 .am-detail-head {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 24px;
 }
 .am-detail-title {
   font-weight: 700;
@@ -2063,8 +2056,8 @@ html[data-nav='fade']::view-transition-new(root) {
   font-variant-numeric: tabular-nums;
 }
 .am-close {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 24px;
   margin-right: -6px;
   border: 0;
   border-radius: 50%;
@@ -2075,56 +2068,95 @@ html[data-nav='fade']::view-transition-new(root) {
   justify-content: center;
 }
 .am-detail-sub {
-  min-height: 15px;
-  margin-top: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
 }
-.am-lines-box {
-  flex: 1;
-  min-height: 0;
-  margin-top: 4px;
+.am-detail-sub .sub {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-breakdown-link {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--accent-strong);
+  font-size: var(--fs-xs);
+  font-weight: 650;
 }
 .am-panel .am-lines {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 21px;
-  column-gap: 14px;
-  margin: 0;
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
 }
 .am-panel .am-lines li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--row-h, 20px);
   padding: 0;
-  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.am-panel .am-lines.compact li {
   font-size: var(--fs-xs);
-  min-width: 0;
 }
 .am-panel .am-lines .name {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
 }
-.am-panel .am-lines li.more {
+.am-panel .am-lines .amt {
+  font-variant-numeric: tabular-nums;
+}
+.am-panel .am-lines li.zero .amt,
+.am-panel .am-lines li.zero .name {
   color: var(--text-3);
 }
 .am-panel .meta-line {
-  margin: 4px 0 0;
+  margin: 6px 0;
 }
-.am-avg-line {
+.am-avg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0;
-  padding: 6px 0 8px;
+  padding: 8px 0 0;
   border-top: 1px solid var(--outline);
+}
+.am-avg-row > div:first-child {
+  min-width: 0;
+}
+.am-avg-row .label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.am-avg-row .sub {
+  color: var(--text-3);
   font-size: var(--fs-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.am-avg-line .label {
-  color: var(--text-2);
-  font-size: var(--fs-xs);
+.am-avg-row .amount {
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.am-avg-line .amount {
-  font-size: var(--fs-sm);
-  font-weight: 700;
+/* Slightly slimmer Time Period control */
+.range {
+  margin-top: 8px;
 }
-.am-breakdown-btn {
-  min-height: 40px;
+.range-track-wrap {
+  height: 32px;
 }
