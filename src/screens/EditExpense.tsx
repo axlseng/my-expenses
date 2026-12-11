@@ -6,7 +6,7 @@ import { SubpageHeader } from '../components/SubpageHeader';
 import type { Transaction } from '../domain/types';
 import { formatRelativeTimestamp, isValidTime } from '../lib/dates';
 import { formatCents, parseAmount } from '../lib/money';
-import { addNavigationGuard, goBack, useLocation } from '../router';
+import { addNavigationGuard, goBack, navigate, useLocation } from '../router';
 import { describeError } from '../services/errors';
 import { deleteTransaction, effectiveTime, restoreTransaction, updateTransaction } from '../services/transactions';
 import { useDb, useToday } from '../state/AppContext';
@@ -21,6 +21,8 @@ export function EditExpense({ id }: { id: string }) {
   const from = (loc.state as { from?: string } | undefined)?.from ?? '/';
   const lists = useLabelLists();
   const original = useLiveQuery(async () => (await db.transactions.get(id)) ?? null, [db, id]);
+  const scheduleId = original?.scheduleId;
+  const schedule = useLiveQuery(async () => (scheduleId ? ((await db.schedules.get(scheduleId)) ?? null) : null), [db, scheduleId]);
   const [fields, setFields] = useState<ExpenseFields | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,9 +145,20 @@ export function EditExpense({ id }: { id: string }) {
         title="Edit Expense"
         fallback={from}
         right={
-          <button type="button" className="header-danger" onClick={remove} disabled={saving}>
-            Delete
-          </button>
+          <span className="header-actions">
+            <button
+              type="button"
+              className="header-link"
+              aria-label="Save as Favourite"
+              onClick={() => navigate(`/settings/favourites/new?fromTx=${encodeURIComponent(base.id)}`)}
+              disabled={saving}
+            >
+              ☆ Favourite
+            </button>
+            <button type="button" className="header-danger" onClick={remove} disabled={saving}>
+              Delete
+            </button>
+          </span>
         }
       />
       <form
@@ -172,8 +185,27 @@ export function EditExpense({ id }: { id: string }) {
         />
         <p className="meta-line">
           Logged {formatRelativeTimestamp(base.loggedAt, today)}
-          {base.source === 'recurring' ? ' · created automatically by a recurring expense' : ''}
+          {base.source === 'recurring' && !schedule ? ' · created automatically by a recurring expense' : ''}
         </p>
+        {base.source === 'recurring' && schedule && (
+          <p className="meta-line">
+            From recurring “{schedule.name}”
+            {schedule.status !== 'deleted' ? (
+              <>
+                {' · '}
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => navigate(`/settings/recurring/edit?id=${encodeURIComponent(schedule.id)}`)}
+                >
+                  Edit recurring ›
+                </button>
+              </>
+            ) : (
+              ' (deleted)'
+            )}
+          </p>
+        )}
         {error && (
           <div className="form-error" role="alert">
             {error}

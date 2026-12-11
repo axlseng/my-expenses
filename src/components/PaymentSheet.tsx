@@ -13,6 +13,7 @@ import { useDb } from '../state/AppContext';
 import { confirmDialog } from '../ui/Dialog';
 import { Sheet } from '../ui/Sheet';
 import { showToast } from '../ui/Toast';
+import { archivedMessage } from './archivedMessage';
 import { TextField } from './form/TextField';
 
 export function PaymentSheet(props: {
@@ -56,8 +57,8 @@ export function PaymentSheet(props: {
     });
     if (!ok) return;
     try {
-      await archivePaymentMethod(db, editing.id);
-      showToast({ message: `“${editing.name}” archived` });
+      const affected = await archivePaymentMethod(db, editing.id);
+      showToast({ message: archivedMessage(editing.name, affected) });
       props.onClose();
     } catch (e) {
       setError(describeError(e));
@@ -75,8 +76,8 @@ export function PaymentSheet(props: {
         confirmLabel: 'Archive Instead',
       });
       if (ok) {
-        await archivePaymentMethod(db, editing.id);
-        showToast({ message: `“${editing.name}” archived` });
+        const affected = await archivePaymentMethod(db, editing.id);
+        showToast({ message: archivedMessage(editing.name, affected) });
         props.onClose();
       }
       return;

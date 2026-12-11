@@ -65,6 +65,11 @@ export type ScheduleStatus = 'active' | 'paused' | 'deleted';
 export interface ScheduleRevision {
   /** First accounting month these values apply to. */
   effectiveFrom: YearMonth;
+  /**
+   * The day this version was saved. In its first month, a due date before this day is not
+   * generated (edits never backfill). Undefined on the very first version (startDate rules).
+   */
+  effectiveDate?: DateOnly;
   name: string;
   amountCents: number;
   categoryId: ID;

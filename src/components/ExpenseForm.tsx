@@ -41,6 +41,10 @@ export function ExpenseForm(props: {
   /** Show the Time field (back-dated new logs, and always when editing). */
   showTime?: boolean;
   timeError?: string | null;
+  /** Shown instead of the Date field when hideDate is set (e.g. "Recurs On"). */
+  dateSlot?: React.ReactNode;
+  /** Templates (recurring/favourites): a required Name shown beside Remarks. */
+  nameField?: { label: string; value: string; onChange: (v: string) => void; error?: string | null; maxLength: number };
 }) {
   const { fields, onChange } = props;
   const [sheet, setSheet] = useState<'category' | 'payment' | null>(null);
@@ -74,6 +78,7 @@ export function ExpenseForm(props: {
         note={props.paymentNote}
       />
 
+      {props.hideDate && props.dateSlot}
       {!props.hideDate && (
         <div className={props.showTime ? 'field-row' : undefined}>
           <DateField value={fields.date} today={props.today} onChange={(date) => onChange({ date })} />
@@ -81,13 +86,33 @@ export function ExpenseForm(props: {
         </div>
       )}
 
-      <TextField
-        label="Remarks"
-        value={fields.remarks}
-        onChange={(remarks) => onChange({ remarks })}
-        placeholder="Optional"
-        maxLength={MAX_REMARKS_LENGTH}
-      />
+      {props.nameField ? (
+        <div className="field-row">
+          <TextField
+            label={props.nameField.label}
+            value={props.nameField.value}
+            onChange={props.nameField.onChange}
+            placeholder="Required"
+            maxLength={props.nameField.maxLength}
+            error={props.nameField.error}
+          />
+          <TextField
+            label="Remarks"
+            value={fields.remarks}
+            onChange={(remarks) => onChange({ remarks })}
+            placeholder="Optional"
+            maxLength={MAX_REMARKS_LENGTH}
+          />
+        </div>
+      ) : (
+        <TextField
+          label="Remarks"
+          value={fields.remarks}
+          onChange={(remarks) => onChange({ remarks })}
+          placeholder="Optional"
+          maxLength={MAX_REMARKS_LENGTH}
+        />
+      )}
 
       {sheet === 'category' && (
         <CategorySheet

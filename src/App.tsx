@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
+import { RecurringReconciler } from './components/RecurringReconciler';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import type { ExpensesDB } from './db/database';
@@ -10,7 +11,8 @@ import { Expenses } from './screens/Expenses';
 import { Transactions } from './screens/Transactions';
 import { CategoryTransactions } from './screens/CategoryTransactions';
 import { Home } from './screens/Home';
-import { Placeholder } from './screens/Placeholder';
+import { AddRecurring, EditRecurring, ManageRecurring, PausedRecurring } from './screens/ManageRecurring';
+import { AddFavourite, EditFavourite, ManageFavourites } from './screens/ManageFavourites';
 import { Settings } from './screens/Settings';
 import { LogExpense } from './screens/LogExpense';
 import { EditExpense } from './screens/EditExpense';
@@ -41,10 +43,13 @@ function Routes() {
   if (path === '/settings/categories/archived') return <ArchivedCategories />;
   if (path === '/settings/payment-methods') return <ManagePaymentMethods />;
   if (path === '/settings/payment-methods/archived') return <ArchivedPaymentMethods />;
-  if (path === '/settings/recurring')
-    return <Placeholder title="Manage Recurring Expenses" fallback="/settings" phase={5} />;
-  if (path === '/settings/favourites')
-    return <Placeholder title="Manage Favourite Expenses" fallback="/settings" phase={5} />;
+  if (path === '/settings/recurring') return <ManageRecurring />;
+  if (path === '/settings/recurring/new') return <AddRecurring />;
+  if (path === '/settings/recurring/edit') return <EditRecurring />;
+  if (path === '/settings/recurring/paused') return <PausedRecurring />;
+  if (path === '/settings/favourites') return <ManageFavourites />;
+  if (path === '/settings/favourites/new') return <AddFavourite />;
+  if (path === '/settings/favourites/edit') return <EditFavourite />;
   if (path === '/settings/data') return <DataBackup />;
   return <Home />;
 }
@@ -99,6 +104,7 @@ export function App() {
         <div className="app">
           <Routes />
         </div>
+        <RecurringReconciler />
         <BottomNav />
         <UpdatePrompt />
         <ToastHost />

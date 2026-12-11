@@ -17,6 +17,7 @@ import { useDb } from '../state/AppContext';
 import { confirmDialog } from '../ui/Dialog';
 import { Sheet } from '../ui/Sheet';
 import { showToast } from '../ui/Toast';
+import { archivedMessage } from './archivedMessage';
 import { Dropdown } from './form/Dropdown';
 import { TextField } from './form/TextField';
 
@@ -82,8 +83,8 @@ export function CategorySheet(props: {
     });
     if (!ok) return;
     try {
-      await archiveCategory(db, editing.id);
-      showToast({ message: `“${editing.name}” archived` });
+      const affected = await archiveCategory(db, editing.id);
+      showToast({ message: archivedMessage(editing.name, affected) });
       props.onClose();
     } catch (e) {
       setError(describeError(e));

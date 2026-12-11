@@ -1,5 +1,5 @@
 /**
- * Log Expense. "New Log" (default) or "Favourites".
+ * Log Expense. "New Log" (default), "Recurring (Monthly)" or "Favourites".
  * Opened from Home's Log Expense button → returns to Home after saving.
  * Opened from the bottom Log tab → stays here with a fresh empty form after saving.
  */
@@ -7,6 +7,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { ExpenseForm, type ExpenseFields } from '../components/ExpenseForm';
 import { Dropdown } from '../components/form/Dropdown';
+import { FavouritePicker } from '../components/FavouritePicker';
+import { emptyRecurringState, RecurringEditor, setRecurringCache } from '../components/RecurringEditor';
+import type { RecurringSchedule } from '../domain/types';
+import { describeNext, dueDate, undoCreateSchedule } from '../services/recurring';
 import { getMeta } from '../db/meta';
 import { isValidTime } from '../lib/dates';
 import { formatCents, parseAmount } from '../lib/money';
@@ -18,7 +22,14 @@ import { useLabelLists } from '../state/labelLists';
 import { freshDraft, getDraft, setDraft, type LogDraft } from '../state/logDraft';
 import { showToast } from '../ui/Toast';
 
-type Mode = 'new' | 'favourites';
+/** First date a newly created schedule will log: its due date in its start month. */
+function firstDue(s: RecurringSchedule): string {
+  return dueDate(s.rule, s.customDay, s.startDate.slice(0, 7));
+}
+
+type Mode = 'new' | 'recurring' | 'favourites';
+/** Remembered while the app is open, so switching tabs keeps the chosen mode. */
+let rememberedMode: Mode = 'new';
 
 export function LogExpense() {
   const db = useDb();
@@ -28,11 +39,27 @@ export function LogExpense() {
   const lists = useLabelLists();
   const lastPm = useLiveQuery(() => getMeta<string | null>(db, 'lastPaymentMethodId'), [db]);
   const [draft, setLocalDraft] = useState<LogDraft>(getDraft);
-  const [mode, setMode] = useState<Mode>('new');
+  const [mode, setModeState] = useState<Mode>(() => (loc.state as { mode?: Mode } | undefined)?.mode ?? rememberedMode);
+  const setMode = (m: Mode) => {
+    rememberedMode = m;
+    setModeState(m);
+  };
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const savingRef = useRef(false);
+  // Navigating to /log with a mode (e.g. Undo of a recurring save) while already here: switch mode and
+  // remount the recurring form so it picks up the restored entry.
+  const [formVersion, setFormVersion] = useState(0);
+  const firstState = useRef(loc.state);
+  useEffect(() => {
+    if (loc.state === firstState.current) return;
+    const m = (loc.state as { mode?: Mode } | undefined)?.mode;
+    if (m) {
+      setMode(m);
+      setFormVersion((v) => v + 1);
+    }
+  }, [loc.state]);
 
   const update = (d: LogDraft) => {
     setDraft(d);
@@ -150,6 +177,7 @@ export function LogExpense() {
           value={mode}
           options={[
             { value: 'new', label: 'New Log' },
+            { value: 'recurring', label: 'Recurring (Monthly)' },
             { value: 'favourites', label: 'Favourites' },
           ]}
           onChange={(v) => setMode(v as Mode)}
@@ -157,9 +185,65 @@ export function LogExpense() {
       </div>
 
       {mode === 'favourites' ? (
-        <div className="empty" style={{ marginTop: 18 }}>
-          Favourites are built in Phase 5. Your New Log draft is kept.
-        </div>
+        <FavouritePicker
+          onLogged={(r) => {
+            const cat = activeCats.find((c) => c.id === r.tx.categoryId);
+            showToast({
+              message: `Expense saved · ${cat?.emoji ?? ''} ${cat?.name ?? ''} ${formatCents(r.tx.amountCents)}`,
+              actionLabel: 'Undo',
+              onAction: async () => {
+                try {
+                  await deleteTransaction(db, r.tx.id);
+                  showToast({ message: 'Expense removed' });
+                } catch (e) {
+                  showToast({ message: describeError(e), tone: 'error' });
+                }
+              },
+            });
+            if (returnTo) navigate(returnTo, { replace: true, force: true, transition: 'back' });
+          }}
+          onEditBeforeLogging={(f) => {
+            update({ ...freshDraft(f.paymentMethodId), amountText: (f.amountCents / 100).toFixed(2), categoryId: f.categoryId, remarks: f.remarks });
+            setMode('new');
+          }}
+        />
+      ) : mode === 'recurring' ? (
+        <RecurringEditor
+          key={formVersion}
+          mode="create"
+          cacheKey="log"
+          saveLabel="Save Recurring Expense"
+          initial={{
+            ...emptyRecurringState(),
+            amountText: draft.amountText,
+            categoryId,
+            paymentMethodId: paymentId,
+            remarks: draft.remarks,
+            remarksTouched: draft.remarks !== '',
+          }}
+          onCreated={(r, saved) => {
+            const n = r.generated.length;
+            showToast({
+              message: n
+                ? `Recurring expense saved and ${n === 1 ? 'one expense' : `${n} expenses`} logged`
+                : `Recurring expense saved · first one on ${describeNext(firstDue(r.schedule), today)}`,
+              actionLabel: 'Undo',
+              onAction: async () => {
+                try {
+                  await undoCreateSchedule(db, r.schedule.id, r.generated.map((t) => t.id));
+                  setRecurringCache('log', saved);
+                  navigate('/log', { force: true, state: { mode: 'recurring', ...(returnTo ? { returnTo } : {}) }, transition: 'fade' });
+                  showToast({ message: 'Recurring expense removed. Your entry is back in the form.' });
+                } catch (e) {
+                  showToast({ message: describeError(e), tone: 'error' });
+                }
+              },
+            });
+            update(freshDraft(paymentId));
+            if (returnTo) navigate(returnTo, { replace: true, force: true, transition: 'back' });
+            else window.scrollTo({ top: 0 });
+          }}
+        />
       ) : (
         <form
           onSubmit={(e) => {

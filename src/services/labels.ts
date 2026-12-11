@@ -7,6 +7,7 @@ import type { Category, PaymentMethod } from '../domain/types';
 import { now } from '../lib/clock';
 import { newId } from '../lib/ids';
 import { UserError } from './errors';
+import { reconcileRecurring } from './recurring';
 
 export const MAX_NAME_LENGTH = 40;
 
@@ -90,13 +91,24 @@ export async function reorderCategories(db: ExpensesDB, orderedIds: string[]): P
   });
 }
 
-export async function archiveCategory(db: ExpensesDB, id: string): Promise<void> {
+/**
+ * Archives a category. Due recurring expenses are generated first; afterwards recurring
+ * expenses and favourites using it are flagged for review. Returns how many templates are affected.
+ */
+export async function archiveCategory(db: ExpensesDB, id: string): Promise<number> {
+  await reconcileRecurring(db);
   await db.transaction('rw', db.categories, async () => {
     const c = await db.categories.get(id);
     if (!c) throw new UserError('This category no longer exists');
     await db.categories.update(id, { archived: true, updatedAt: now() });
     await normaliseCategoryOrder(db);
   });
+  await reconcileRecurring(db); // flags affected schedules
+  const [s, f] = await Promise.all([
+    db.schedules.filter((x) => x.status !== 'deleted' && x.categoryId === id).count(),
+    db.favourites.filter((x) => x.categoryId === id).count(),
+  ]);
+  return s + f;
 }
 
 export async function restoreCategory(db: ExpensesDB, id: string): Promise<void> {
@@ -206,12 +218,20 @@ async function normalisePaymentOrder(db: ExpensesDB) {
   await Promise.all(active.map((p, i) => (p.sortOrder === i ? null : db.paymentMethods.update(p.id, { sortOrder: i }))));
 }
 
-export async function archivePaymentMethod(db: ExpensesDB, id: string): Promise<void> {
+/** Archives a payment method (see archiveCategory). Returns how many templates are affected. */
+export async function archivePaymentMethod(db: ExpensesDB, id: string): Promise<number> {
+  await reconcileRecurring(db);
   await db.transaction('rw', db.paymentMethods, async () => {
     if (!(await db.paymentMethods.get(id))) throw new UserError('This payment method no longer exists');
     await db.paymentMethods.update(id, { archived: true, updatedAt: now() });
     await normalisePaymentOrder(db);
   });
+  await reconcileRecurring(db);
+  const [s, f] = await Promise.all([
+    db.schedules.filter((x) => x.status !== 'deleted' && x.paymentMethodId === id).count(),
+    db.favourites.filter((x) => x.paymentMethodId === id).count(),
+  ]);
+  return s + f;
 }
 
 export async function restorePaymentMethod(db: ExpensesDB, id: string): Promise<void> {

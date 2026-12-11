@@ -42,7 +42,7 @@ function resolveTime(date: string, time: string | null | undefined, savedAt: num
   return time;
 }
 
-function checkAmount(cents: number) {
+export function checkAmount(cents: number) {
   if (!Number.isSafeInteger(cents) || cents <= 0) throw new UserError('Enter an amount more than S$0.00');
   if (cents > MAX_AMOUNT_CENTS) throw new UserError('Amount is too large (max S$99,999.99)');
 }
@@ -52,7 +52,7 @@ function checkDate(d: string) {
   if (d > today()) throw new UserError('The date cannot be in the future');
 }
 
-function cleanRemarks(r: string): string {
+export function cleanRemarks(r: string): string {
   const s = r.replace(/\s+/g, ' ').trim();
   if (s.length > MAX_REMARKS_LENGTH) throw new UserError(`Remarks are too long (max ${MAX_REMARKS_LENGTH} characters)`);
   return s;

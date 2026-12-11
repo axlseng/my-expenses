@@ -36,9 +36,9 @@ Last updated: 2026-12-11 (Singapore). Read this first when resuming work.
 |---|---|---|
 | 1 Foundation | Done | Project, DB schema v1 (all stores), seed, date/money helpers, theme, nav, Home (live, empty states), Settings main list, Data & Backup counts, PWA manifest/icons/service worker, error screens |
 | 2 Core logging | Done (Charlotte tested on her phone, OK) | Log (New Log; Favourites mode placeholder; Recurring checkbox comes in Phase 5), tiles + More popover, inline add category/payment, payment default/fallback, date picker (no future), Undo toast, Edit (same id/loggedAt, archived refs kept), Delete + Undo, Manage Categories (drag/keyboard/screen-reader reorder, Quick Access separator, archive/restore, delete or move-and-delete), Manage Payment Methods (same, delete blocked when used) |
-| 3 Home & This Month | Done (awaiting Charlotte's phone test) | Home live total/top 3/recent 5 (top-3 rows open the category list); This Month doughnut, month arrows, category rows with % under the name; category transaction list with summary card; Transactions: search (category, remarks, payment, amount), multi-select Category and Payment filters (OR within, AND across), Date filter (all/today/yesterday/last 7/specific/range), filtered vs month total, day groups with subtotals newest first, no-match + Clear filters, filters kept in the address so they survive editing |
-| 4 All Months | Done (awaiting Charlotte's phone test) | Rolling 13-month Time Period slider (two snapping handles, can't cross, single month allowed, tap track to move nearest handle, keyboard arrows), category checkboxes in two columns with Select/Deselect all, stacked bars in stable category order (y-axis from 0, value labels up to 6 bars, 13 bars fit 375px), current month faded with *, first partial tracking month marked †, months before tracking shown as dashed "No data" (not zero), press-and-hold (0.4 s) then slide across bars for a live breakdown card with View Monthly Breakdown, completed-month average (zero months count; current, partial-first and no-data months excluded). Range, unticked categories and selected bar live in the address so Back from a breakdown restores them. |
-| 5 Recurring & favourites | Not started | Schema already has schedules/occurrences stores |
+| 3 Home & This Month | Done (Charlotte tested, OK) | Home live total/top 3/recent 5 (top-3 rows open the category list); This Month doughnut, month arrows, category rows with % under the name; category transaction list with summary card; Transactions: search (category, remarks, payment, amount), multi-select Category and Payment filters (OR within, AND across), Date filter (all/today/yesterday/last 7/specific/range), filtered vs month total, day groups with subtotals newest first, no-match + Clear filters, filters kept in the address so they survive editing |
+| 4 All Months | Done (Charlotte tested, OK) | Rolling 13-month Time Period slider (two snapping handles, can't cross, single month allowed, tap track to move nearest handle, keyboard arrows), category checkboxes in two columns with Select/Deselect all, stacked bars in stable category order (y-axis from 0, value labels up to 6 bars, 13 bars fit 375px), current month faded with *, first partial tracking month marked †, months before tracking shown as dashed "No data" (not zero), press-and-hold (0.4 s) then slide across bars for a live breakdown card with View Monthly Breakdown, completed-month average (zero months count; current, partial-first and no-data months excluded). Range, unticked categories and selected bar live in the address so Back from a breakdown restores them. |
+| 5 Recurring & favourites | Done (awaiting Charlotte's phone test) | Monthly recurring (1st / last day / custom 1–31, short months use their last day), auto-logging on open/resume/date change with catch-up, ledger so deleted generated expenses never come back, "also log this month" option, due-today logs on save, edits apply from today (past expenses unchanged), pause/resume (paused months skipped), delete, archived category/payment flags the schedule "Needs review" and stops it; Log → Recurring (Monthly) and Favourites modes with Undo; Settings → Manage Recurring (monthly total, list by day, Paused page) and Manage Favourites (reorder, add/edit/delete, preview); Edit Expense → ☆ Favourite (Save as Favourite) and "From recurring … · Edit recurring" |
 | 6 Data & Backup | Not started | |
 | 7 Testing/refinement | Not started | |
 | 8 Deployment | Not started | |
@@ -57,7 +57,7 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - `npm test` — unit/integration tests
 - `npm run build` — type-check + production build into `dist/`
 - `./scripts/serve-local.sh` then `http-server -p 4173 /tmp/site` — serve the build under /my-expenses/
-- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `phase4.mjs`, `fit.mjs` — mobile-viewport browser checks
+- `node tests-e2e/phase1.mjs /tmp/shots`, `node tests-e2e/phase2.mjs /tmp/shots`, `phase3.mjs`, `phase4.mjs`, `phase5.mjs`, `fit.mjs` — mobile-viewport browser checks
 - `./scripts/sync-to-project-files.sh` — copy source to the project files folder
 
 ## Tweaks after Phase 4 (11 Dec 2026, Charlotte's request)
@@ -66,6 +66,11 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - All Months panel (third round): one category per row in the chart's stack order (rows = selected categories with spending in the range, zeros muted), so rows stay put while sliding. Idle shows each category's average per completed month. The overall average is a large number at the bottom; View Monthly Breakdown is a small link. Rows get slimmer (20/18/16px) and the chart shorter (170 down to 90px) as categories grow, so 13 rows still fit 430×839. phase4 47/47.
 - (superseded) All Months one-screen panel (second round): chart height 160px; the breakdown, month total, average and View Monthly Breakdown share one fixed-height (250px) panel under the chart, so sliding across bars never moves anything. Categories show in 2 columns × 5 rows, largest first; beyond 10 the last line reads "+N more". Idle state shows the average and the hold hint. Fits 430×839 with the panel ending at ~752px (nav at 775). phase4 47/47.
 - All Months made compact: Time Period is one header line (range + count) over the slider; categories became a single horizontally scrolling row of toggle chips with an "All" chip (still real checkboxes underneath). Controls now end at ~240px of a 739px screen. phase4 41/41, phase3 35/35.
+
+## Phase 5 results (11 Dec 2026)
+- `npm test` 120/120 (adds 24 recurring/favourite tests: due dates incl. 31st in short months and leap years, 8-month catch-up, idempotent parallel runs, deleted generated expense not recreated, edits from today, pause/resume gaps, archive blocking, favourite logging).
+- `tests-e2e/phase5.mjs` (430×839): 40/40 incl. Log → Recurring with also-log + Undo restoring the form, due-today save, list order and total, pause/resume, reload doesn't duplicate, recurring source line on Edit, favourites add/reorder/log/edit before logging, Save as Favourite prefill, and one-screen fit for Log recurring, Log favourites, favourite form and Edit Expense.
+- Regression: phase2, phase3, phase4, fit all pass.
 
 ## Phase 4 results (11 Dec 2026)
 - `npm test` 96/96 (adds 13-month window incl. January rollover, month status, selected totals, spec average example 100/0/300 + current 500 = S$133.33, partial-first exclusion, axis scale, range clamping).
@@ -103,10 +108,12 @@ React 19 + TypeScript 7 + Vite 8, Dexie 4 (IndexedDB) with dexie-react-hooks liv
 - Not yet tested on a real iPhone.
 
 ## Known limitations / to do
-- Placeholder screens remain for recurring, favourites, backup (later phases).
-- Log → Favourites shows a placeholder; Recurring (Monthly) checkbox and Save as Favourite come in Phase 5.
+- Placeholder screens remain for backup/restore/CSV (Phase 6).
+- A generated recurring expense has no time of its own; Edit shows its logging time like other time-less expenses.
 - Edit Expense "discard changes?" uses the browser's native confirm; iPhone back-swipe is not intercepted.
 - `npm audit` reports moderate issues in build-only tooling (workbox-build/minimatch); nothing shipped to the phone.
 
 ## Deviations from the brief
 - See Charlotte's decisions above (1, 2, 3, 4 change spec behaviour by her choice).
+- Log screen: "Recurring (Monthly)" is an option in the Log type dropdown (New Log / Recurring (Monthly) / Favourites) instead of a separate checkbox, to keep the screen to one page. Recurring name and remarks sit side by side.
+- Manage Recurring rows show "next 5 Jan" (short date) so a row fits one line.
