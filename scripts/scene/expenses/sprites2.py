@@ -85,7 +85,12 @@ def rb_in(name,box,m):
 # bath: Millie (rembg) + her arcs; mapping from her Millie column (None + 346)
 FB=2.746; BX=lambda off:(312+off)
 mb_box=(650,1085,950,1190)
-place('millie-bath',mb_box,rembg_mask('mb'),FB,0,160,BX(346),1088)
+_mb=rembg_mask('mb')
+# rembg missed most of her left ear: add it back from the outline flood, limited to the ear's box
+_ear=flood(mb_box,[(753,1103),(760,1095),(750,1098)],thr=95)
+_lim=np.zeros_like(_ear); _lim[1086-1085:1118-1085,744-650:778-650]=True
+_mb=ndi.binary_fill_holes(_mb|(_ear&_lim))
+place('millie-bath',mb_box,_mb,FB,0,160,BX(346),1088)
 place('millie-bath-arcs',(714,1085,742,1108),light_lines((714,1085,742,1108)),FB,0,160,BX(346),1088,grow=1)
 # jar: Penny cell (jar left 1064, bottom 1318) -> strip jar (745, 452)
 FJ=3.03

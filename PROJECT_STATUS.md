@@ -198,3 +198,5 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Sprites cut straight from her sheet (sprites2.py): Penny-in-bath and Millie-in-jar from the strip itself; Millie-bath, Penny-jar, Millie-bowl, Penny-bowl from her interaction cells, scaled so each toy matches the strip's toy. Her arcs (bath) and yellow lines (jar, bowl) blink.
 - Movements from her captions: bath = dig wiggle + sand grains flicking up; jar = slow breathing rest; bowl = licking bob. Reduced-motion turns them off.
 - At the bowl the hamster leans past the right edge of the strip (her bowl sits at the far right); the strip clips it.
+
+## v0.9.2 — Millie's left ear in the sand bath completed (her note; rembg had cut it off) (13 Dec)
