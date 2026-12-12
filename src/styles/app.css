@@ -2749,3 +2749,69 @@ html[data-nav='fade']::view-transition-new(root) {
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
+/* Expenses movements, from her captions. The strip clips Millie/Penny at the bowl, who lean past
+   the right edge like in her water-bowl picture. */
+.scene-expenses {
+  overflow: hidden;
+}
+.scene-hamster.digging img {
+  transform-origin: 50% 100%;
+  animation: scene-dig 0.5s steps(2, jump-none) infinite;
+}
+.scene-hamster.resting img {
+  transform-origin: 50% 100%;
+  animation: scene-breathe 2.6s ease-in-out infinite;
+}
+.scene-hamster.licking img {
+  animation: scene-lick 0.8s steps(2, jump-none) infinite;
+}
+.sand-flicks {
+  position: absolute;
+  pointer-events: none;
+}
+.sand-flicks i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 11%;
+  height: 11%;
+  background: #f3dca4;
+  box-shadow: 0 0 0 1px #9a7448;
+  opacity: 0;
+  animation: scene-flick 1s ease-out infinite;
+}
+.sand-flicks i:nth-child(2) { left: 18%; animation-delay: -0.35s; }
+.sand-flicks i:nth-child(3) { left: 8%; animation-delay: -0.7s; width: 8%; height: 8%; }
+.sand-flicks.left i { left: auto; right: 0; animation-name: scene-flick-left; }
+.sand-flicks.left i:nth-child(2) { right: 20%; animation-delay: -0.5s; }
+@keyframes scene-dig {
+  from { transform: translateX(-0.8%) rotate(-1.2deg); }
+  to { transform: translateX(0.8%) rotate(1.2deg); }
+}
+@keyframes scene-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.025); }
+}
+@keyframes scene-lick {
+  from { transform: translateY(0); }
+  to { transform: translateY(1.5%); }
+}
+@keyframes scene-flick {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: 1; }
+  55% { opacity: 1; transform: translate(260%, -620%); }
+  100% { opacity: 0; transform: translate(480%, -120%); }
+}
+@keyframes scene-flick-left {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: 1; }
+  55% { opacity: 1; transform: translate(-260%, -560%); }
+  100% { opacity: 0; transform: translate(-460%, -100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-hamster.digging img,
+  .scene-hamster.resting img,
+  .scene-hamster.licking img,
+  .sand-flicks i { animation: none; }
+  .sand-flicks { display: none; }
+}

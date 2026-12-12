@@ -3,9 +3,11 @@ import { usePlacement, type HamsterId } from '../../services/scene';
 
 /*
  * Expenses tab scene: a natural cage corner with a sand bath, a coco peat jar and a water bowl.
- * Background from Charlotte's design; Millie and Penny are made from the Home sprites so they look
- * the same on every tab. Positions are in design pixels (1428 x 517), turned into percentages.
- * Built by scripts/scene/expenses/ (bg.py, sprites.py -> boxes.json).
+ * Everything is cut straight from Charlotte's reference sheet: the strip itself (Penny in the bath,
+ * Millie in the jar) and her interaction pictures for the other spots, scaled so each toy matches.
+ * Movements follow her captions: digs with sand flicking up, rests inside, licks water.
+ * Positions are in design pixels (1428 x 517), turned into percentages.
+ * Built by scripts/scene/expenses/ (bg2.py, sprites2.py -> boxes.json).
  */
 const W = 1428;
 const H = 517;
@@ -22,24 +24,37 @@ const box = (b: Box, z?: number): CSSProperties => ({
 
 type Spot = 'bath' | 'jar' | 'bowl';
 const SPRITES: Record<`${HamsterId}-${Spot}`, Box> = {
-  'millie-bath': { x: 255.5, y: 224.1, w: 213, h: 157 },
-  'penny-bath': { x: 265.5, y: 234.6, w: 193, h: 142 },
-  'millie-jar': { x: 804, y: 191.7, w: 228, h: 138 },
-  'penny-jar': { x: 808, y: 211.9, w: 220, h: 117 },
-  'millie-bowl': { x: 1130.5, y: 207, w: 203, h: 149 },
-  'penny-bowl': { x: 1140.5, y: 221, w: 183, h: 135 },
+  'millie-bath': { x: 184, y: 162.8, w: 360, h: 200 },
+  'penny-bath': { x: 252, y: 200, w: 237, h: 147 },
+  'millie-jar': { x: 789, y: 167, w: 267, h: 203 },
+  'penny-jar': { x: 799, y: 239.7, w: 246, h: 176 },
+  'millie-bowl': { x: 1207.7, y: 223.8, w: 309, h: 203 },
+  'penny-bowl': { x: 1233.5, y: 245.7, w: 235, h: 179 },
 };
-/** Sand and coco peat in front of the hamster, so she sits in it. */
-const FRONT: Partial<Record<Spot, Box>> = {
-  bath: { x: 205, y: 330, w: 315, h: 65 },
-  jar: { x: 772, y: 318, w: 292, h: 122 },
+/** Her little lines: white arcs over the sand bath, yellow lines at the jar and the bowl. */
+const LINES: Record<`${HamsterId}-${Spot}`, { src: string; box: Box }> = {
+  'millie-bath': { src: 'millie-bath-arcs', box: { x: 156.8, y: 159.8, w: 74, h: 55 } },
+  'penny-bath': { src: 'penny-bath-arcs', box: { x: 207, y: 170, w: 67, h: 51 } },
+  'millie-jar': { src: 'jar-lines', box: { x: 1072, y: 112, w: 98, h: 97 } },
+  'penny-jar': { src: 'jar-lines', box: { x: 1072, y: 112, w: 98, h: 97 } },
+  'millie-bowl': { src: 'millie-bowl-lines', box: { x: 1149.7, y: 254.8, w: 53, h: 51 } },
+  'penny-bowl': { src: 'penny-bowl-lines', box: { x: 1173.1, y: 247.8, w: 51, h: 53 } },
 };
+const MOVE: Record<Spot, string> = { bath: 'digging', jar: 'resting', bowl: 'licking' };
 const NAMES: Record<HamsterId, string> = { millie: 'Millie', penny: 'Penny' };
 
-function lines(spot: Spot, b: Box): { src: string; box: Box } {
-  if (spot === 'bath') return { src: `${HOME}wheel-lines-left.png`, box: { x: b.x - 30, y: b.y - 12, w: 70, h: 72 } };
-  if (spot === 'jar') return { src: `${HOME}coin-lines.png`, box: { x: 1016, y: 168, w: 76, h: 88 } };
-  return { src: `${HOME}coin-lines.png`, box: { x: b.x + b.w - 18, y: b.y - 14, w: 76, h: 88 } };
+/** Sand grains flicking up from behind her while she digs (left and right of her back). */
+function SandFlicks({ b }: { b: Box }) {
+  return (
+    <>
+      <span className="sand-flicks" style={box({ x: b.x + b.w * 0.78, y: b.y - 30, w: 110, h: 110 }, 2)}>
+        <i /><i /><i />
+      </span>
+      <span className="sand-flicks left" style={box({ x: b.x + b.w * 0.22 - 110, y: b.y - 20, w: 110, h: 110 }, 2)}>
+        <i /><i />
+      </span>
+    </>
+  );
 }
 
 export function ExpensesScene() {
@@ -55,19 +70,19 @@ export function ExpensesScene() {
       <img className="scene-bg" src={`${A}expenses-bg.png`} alt="" draggable={false} />
       <h1 className="scene-title">Expenses</h1>
       {here.map(({ who, spot }) => {
-        const b = SPRITES[`${who}-${spot}`];
-        const l = lines(spot, b);
-        const f = FRONT[spot];
+        const key = `${who}-${spot}` as const;
+        const b = SPRITES[key];
+        const l = LINES[key];
         const hop = taps[who] > 0 ? (taps[who] % 2 ? 'hop-a' : 'hop-b') : '';
         return (
           <div key={who} className="scene-group">
-            <img className={spot === 'bath' ? 'scene-lines' : 'scene-sparkle'} src={l.src} alt="" style={box(l.box, 2)} />
+            <img className="scene-lines" src={`${A}${l.src}.png`} alt="" style={box(l.box, 2)} />
+            {spot === 'bath' && <SandFlicks b={b} />}
             <div className={`scene-slot ${hop}`} style={box(b, 3)}>
-              <button type="button" className="scene-hamster" style={{ inset: 0 }} onClick={() => tap(who)} aria-label={NAMES[who]} data-hamster={who} data-toy={`${who}-${spot}`}>
-                <img src={`${A}${who}-${spot}.png`} alt="" draggable={false} />
+              <button type="button" className={`scene-hamster ${MOVE[spot]}`} style={{ inset: 0 }} onClick={() => tap(who)} aria-label={NAMES[who]} data-hamster={who} data-toy={key}>
+                <img src={`${A}${key}.png`} alt="" draggable={false} />
               </button>
             </div>
-            {f && <img className="scene-front" src={`${A}${spot}-front.png`} alt="" style={box(f, 4)} />}
             {taps[who] > 0 && (
               <img
                 key={`heart-${who}-${taps[who]}`}

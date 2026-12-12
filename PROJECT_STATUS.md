@@ -191,3 +191,10 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - TOYS now has 6 toys (home-wheel/coin/hideout, exp-bath/jar/bowl); each app open puts the two hamsters on two different random toys across both tabs. Tab switches never move them.
 - Art scripts: scripts/scene/expenses/ (bg.py cleans the strip: title, Penny, Millie removed; sprites.py builds the poses; boxes.json). Source sheet is low-res (strip ~506px wide), so the background is upscaled ~2.8x and a little softer than Home.
 - Tests: tests-e2e/expenses-scene.mjs (15 checks). phase4.mjs one-screen checks for 13 categories became INFO (strip above, her decision); this-month-fit uses the strip.
+
+## v0.9.1 — Expenses scene copied exactly from her sheet (12 Dec)
+- Her rule: on Expenses, copy her drawings and movements exactly (do NOT rebuild hamsters from Home sprites).
+- Background re-cut from her larger sheet (1326x1660; strip crop (417,60.59)-(1015,277.09) -> 1428x517). Empty sand and jar glass filled from her "None (idle)" pictures (bg2.py).
+- Sprites cut straight from her sheet (sprites2.py): Penny-in-bath and Millie-in-jar from the strip itself; Millie-bath, Penny-jar, Millie-bowl, Penny-bowl from her interaction cells, scaled so each toy matches the strip's toy. Her arcs (bath) and yellow lines (jar, bowl) blink.
+- Movements from her captions: bath = dig wiggle + sand grains flicking up; jar = slow breathing rest; bowl = licking bob. Reduced-motion turns them off.
+- At the bowl the hamster leans past the right edge of the strip (her bowl sits at the far right); the strip clips it.
