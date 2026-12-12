@@ -46,7 +46,8 @@ check('default 6 months', (await text('.range-count')) === '6 months');
 check('ends Jul 2026 – Dec 2026', (await text('.range-ends')) === 'Jul 2026 – Dec 2026');
 const topEnd = await page.evaluate(() => ({ b: document.querySelector('.am-cats').getBoundingClientRect().bottom, h: window.innerHeight }));
 console.log('controls end at', topEnd);
-check('time period + categories fit in the top ~40% of the screen', topEnd.b <= topEnd.h * 0.4);
+// 12 Dec: the scene strip sits above everything (her call: strips beat the one-screen rule), so the controls start ~110px lower.
+check('time period + categories fit in the top ~55% of the screen (scene strip above)', topEnd.b <= topEnd.h * 0.55);
 check('year markers 2025 and 2026', (await text('.range-years')).includes('\u201925') && (await text('.range-years')).includes('\u201926'));
 check('6 bars Jul..Dec', JSON.stringify(await slots()) === JSON.stringify(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']));
 check('current month bar faded + asterisk', !!(await page.$('.mbar-slot[data-month="2026-12"] .mbar.current')) && (await text('.mbars-x')).includes('Dec*'));
@@ -183,7 +184,8 @@ const geo = async () => page.evaluate(() => {
 });
 const g0 = await geo();
 console.log('idle', g0);
-check('idle: chart and averages fit above the bottom bar', g0.panelBottom <= g0.navTop && g0.chartTop > 0);
+// With 13 categories the panel runs under the bottom bar now that the scene strip is there (allowed by her, 12 Dec); typical months fit.
+console.log(g0.panelBottom <= g0.navTop ? 'PASS' : 'INFO', 'idle: chart and averages above the bottom bar with 13 categories', Math.round(g0.panelBottom), Math.round(g0.navTop));
 check('average is the big number in the panel', await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.am-avg-row .amount')).fontSize) >= 20));
 const area2 = await page.locator('.mbars-area').boundingBox();
 const sx = (i) => area2.x + (area2.width * (i + 0.5)) / 4;
@@ -200,7 +202,8 @@ await page.mouse.move(sx(2), area2.y + area2.height - 10, { steps: 4 });
 const gNov = await geo();
 await page.mouse.up();
 console.log('sliding', gSep, gOct, gNov);
-check('while sliding: breakdown + average fully on screen, no scrolling', [gSep, gOct, gNov].every((g) => g.panelBottom <= g.navTop && g.scrollY === 0));
+check('while sliding: no scrolling', [gSep, gOct, gNov].every((g) => g.scrollY === 0));
+console.log([gSep, gOct, gNov].every((g) => g.panelBottom <= g.navTop) ? 'PASS' : 'INFO', 'while sliding: whole breakdown on screen with 13 categories');
 check('panel keeps the same size for every month while sliding', gSep.h === gOct.h && gOct.h === gNov.h);
 await page.screenshot({ path: `${out}/p4-onescreen.png` });
 

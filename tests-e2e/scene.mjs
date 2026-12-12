@@ -14,6 +14,9 @@ await page.goto(BASE);
 await page.waitForSelector('[data-testid="scene"]');
 await page.waitForFunction(() => [...document.querySelectorAll('.scene img')].every((i) => i.complete && i.naturalWidth > 0));
 const toys = () => page.$$eval('[data-hamster]', (els) => els.map((e) => e.getAttribute('data-toy')));
+const placement = () => page.evaluate(() => JSON.stringify(window.__scene.get()));
+await page.evaluate(() => window.__scene.set({ millie: 'home-wheel', penny: 'home-coin' }));
+await page.waitForTimeout(150);
 let t = await toys();
 check('both hamsters shown', t.length === 2);
 check('on different toys', new Set(t.map((s) => s.split('-')[1])).size === 2);
@@ -56,13 +59,13 @@ await page.click('[data-hamster="millie"]');
 await page.waitForTimeout(120);
 check('peeking hamster can be tapped', (await page.$$('.scene-heart')).length >= 1);
 // switching tabs never moves them
-const before = await toys();
+const before = await placement();
 await page.click('nav >> text=Expenses'); await page.waitForTimeout(400);
 await page.click('nav >> text=Home'); await page.waitForSelector('[data-testid="scene"]');
-check('switching tabs keeps them in place', JSON.stringify(await toys()) === JSON.stringify(before));
+check('switching tabs keeps them in place', (await placement()) === before);
 // reopening the app reshuffles (simulate several reloads: at least one change)
 const seen = new Set();
-for (let i = 0; i < 6; i++) { await page.reload(); await page.waitForSelector('[data-hamster]'); seen.add(JSON.stringify(await toys())); }
+for (let i = 0; i < 6; i++) { await page.reload(); await page.waitForSelector('[data-testid="scene"]'); seen.add(await placement()); }
 check(`opening the app reshuffles (${seen.size} different layouts in 6 opens)`, seen.size > 1);
 // full page screenshot (Home with the scene)
 await page.evaluate(() => window.__scene.set({ penny: 'home-wheel', millie: 'home-coin' }));

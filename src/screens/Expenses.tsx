@@ -1,6 +1,7 @@
 /** Expenses tab: "This Month" (doughnut + categories) and "All Months" (Phase 4). */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Doughnut } from '../components/Doughnut';
+import { ExpensesScene } from '../components/scene/ExpensesScene';
 import { MonthNav } from '../components/MonthNav';
 import { AllMonths } from './AllMonths';
 import { ChevronRight } from '../components/icons';
@@ -35,9 +36,7 @@ export function Expenses() {
 
   return (
     <main className={view === 'all' ? 'page' : 'page this-month'}>
-      <h1 className="page-title" style={{ marginBottom: 10 }}>
-        Expenses
-      </h1>
+      <ExpensesScene />
       <div className="segmented" role="group" aria-label="Range">
         <button type="button" aria-pressed={view === 'month'} onClick={() => go({ view: 'month' })}>
           This Month

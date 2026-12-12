@@ -184,3 +184,10 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.8.9 — Poodle hair and tail (12 Dec)
 - Poodle portrait: slimmer tail (squeezed towards its centre, thin at the tip, background inpainted), a few small tufts on the head outline and faint curly texture on the head and ears (face centre left smooth). scripts/scene/poodle_hair.py (one-off, already applied).
+
+## v0.9.0 — Expenses tab cage scene (12 Dec)
+- Expenses tab now has its scene strip (same 1428x517 design size and on-screen height as Home): sand bath, coco peat jar, water bowl, plus log, dried flowers and bedding, from her design sheet. Title "Expenses" is drawn on the strip (HTML text, same spot as Home's).
+- Millie and Penny reuse the Home sprites so they look the same on every tab: sand bath = peek pose with happy closed eyes sunk in the sand (white motion lines blink); jar = coin pose sitting in the coco peat (coin hidden); bowl = peek pose, paws on the far rim, eyes shut while drinking. Sand/peat "front" layers sit over them.
+- TOYS now has 6 toys (home-wheel/coin/hideout, exp-bath/jar/bowl); each app open puts the two hamsters on two different random toys across both tabs. Tab switches never move them.
+- Art scripts: scripts/scene/expenses/ (bg.py cleans the strip: title, Penny, Millie removed; sprites.py builds the poses; boxes.json). Source sheet is low-res (strip ~506px wide), so the background is upscaled ~2.8x and a little softer than Home.
+- Tests: tests-e2e/expenses-scene.mjs (15 checks). phase4.mjs one-screen checks for 13 categories became INFO (strip above, her decision); this-month-fit uses the strip.

@@ -21,7 +21,7 @@ await page.waitForSelector('.doughnut');
 await page.waitForTimeout(400);
 const m = await page.evaluate(() => {
   const b = (s) => document.querySelector(s)?.getBoundingClientRect();
-  return { title: b('.page-title').bottom, seg: b('.segmented').bottom, mnav: b('.month-nav').bottom, dough: b('.doughnut-wrap').bottom, head: b('.section-head').bottom, row: b('.cat-row').height, btn: b('.form-actions .btn').bottom, last: [...document.querySelectorAll('.cat-row')].pop().getBoundingClientRect().bottom, nav: b('.bottom-nav').top, scroll: document.scrollingElement.scrollHeight };
+  return { title: b('.scene').bottom, seg: b('.segmented').bottom, mnav: b('.month-nav').bottom, dough: b('.doughnut-wrap').bottom, head: b('.section-head').bottom, row: b('.cat-row').height, btn: b('.form-actions .btn').bottom, last: [...document.querySelectorAll('.cat-row')].pop().getBoundingClientRect().bottom, nav: b('.bottom-nav').top, scroll: document.scrollingElement.scrollHeight };
 });
 console.log(N, JSON.stringify(m));
 await page.screenshot({ path: `/tmp/shots/tm-${N}.png` });
