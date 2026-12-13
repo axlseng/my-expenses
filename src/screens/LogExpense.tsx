@@ -3,6 +3,7 @@
  * Opened from Home's Log Expense button → returns to Home after saving.
  * Opened from the bottom Log tab → stays here with a fresh empty form after saving.
  */
+import { LogScene } from '../components/scene/LogScene';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { ExpenseForm, type ExpenseFields } from '../components/ExpenseForm';
@@ -170,6 +171,7 @@ export function LogExpense() {
   return (
     <main className="page">
       <h1 className="page-title">Log Expense</h1>
+      <LogScene />
 
       <div className="mode-select">
         <Dropdown

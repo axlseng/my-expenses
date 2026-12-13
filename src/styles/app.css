@@ -2815,3 +2815,28 @@ html[data-nav='fade']::view-transition-new(root) {
   .sand-flicks i { animation: none; }
   .sand-flicks { display: none; }
 }
+
+/* Log foraging corner: title sits above the strip, like her picture */
+.scene.scene-log {
+  margin-top: 6px;
+}
+.scene-hamster.foraging img {
+  transform-origin: 40% 100%;
+  animation: scene-forage 0.55s steps(2, jump-none) infinite;
+}
+.scene-hamster.eating img {
+  transform-origin: 50% 100%;
+  animation: scene-nibble 0.35s steps(2, jump-none) infinite;
+}
+@keyframes scene-forage {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(1.5%) rotate(-1.5deg); }
+}
+@keyframes scene-nibble {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.975); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-hamster.foraging img,
+  .scene-hamster.eating img { animation: none; }
+}

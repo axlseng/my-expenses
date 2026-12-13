@@ -200,3 +200,9 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - At the bowl the hamster leans past the right edge of the strip (her bowl sits at the far right); the strip clips it.
 
 ## v0.9.2 — Millie's left ear in the sand bath completed (her note; rembg had cut it off) (13 Dec)
+
+## v0.10.0 — Log tab foraging corner (14 Dec)
+- Log tab gets its scene strip, cut from her Log sheet (forage plants, food bowl with feed, cork bark; stump, leaves, bedding). Same 1428x517 size/height as the other strips (her strip was a little taller, so ~20% of the top leaves/bottom bedding is cropped). Title "Log Expense" stays above the strip, as in her picture.
+- Her drawings, cut straight from the sheet (scripts/scene/log/): Penny foraging + Millie eating dehydrated tofu come from the strip itself; Millie foraging, Penny eating a mealworm and both hiding under the cork come from her interaction cells, scaled to the strip's toys. Leaves stay in front of whoever forages (plants-front.png).
+- Movements: foraging = little nibbling dip; eating = nibble bob; cork = slow breathing; her lines blink.
+- TOYS now 9 (log-plants, log-bowl, log-cork added). Log may scroll now (fit.mjs / phase5 one-screen checks for Log became INFO, her strips-first rule). New test: tests-e2e/log-scene.mjs (15 checks).

@@ -3,7 +3,8 @@
  * app is opened they move to new random toys. They never share a toy, and they are always at
  * some toy so she can go and find them. Switching tabs never moves them.
  * Home has the shelf (wheel, coin, hideout); Expenses has the cage corner (sand bath, coco peat
- * jar, water bowl). Log and Settings toys get added to TOYS later.
+ * jar, water bowl); Log has the foraging corner (forage plants, food bowl, cork bark).
+ * Settings toys get added to TOYS later.
  */
 import { createStore, useStore } from '../ui/store';
 
@@ -21,6 +22,9 @@ export const TOYS: Toy[] = [
   { id: 'exp-bath', tab: 'expenses' },
   { id: 'exp-jar', tab: 'expenses' },
   { id: 'exp-bowl', tab: 'expenses' },
+  { id: 'log-plants', tab: 'log' },
+  { id: 'log-bowl', tab: 'log' },
+  { id: 'log-cork', tab: 'log' },
 ];
 export type Placement = Record<HamsterId, string>;
 
