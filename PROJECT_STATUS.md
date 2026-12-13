@@ -206,3 +206,10 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Her drawings, cut straight from the sheet (scripts/scene/log/): Penny foraging + Millie eating dehydrated tofu come from the strip itself; Millie foraging, Penny eating a mealworm and both hiding under the cork come from her interaction cells, scaled to the strip's toys. Leaves stay in front of whoever forages (plants-front.png).
 - Movements: foraging = little nibbling dip; eating = nibble bob; cork = slow breathing; her lines blink.
 - TOYS now 9 (log-plants, log-bowl, log-cork added). Log may scroll now (fit.mjs / phase5 one-screen checks for Log became INFO, her strips-first rule). New test: tests-e2e/log-scene.mjs (15 checks).
+
+## v0.10.1 — Scene consistency fixes from her phone screenshots (13 Dec)
+- Log: "Log Expense" title now sits on the strip like Home/Expenses; strip starts and is as tall as the others (e2e checks both).
+- Sharper Log + Expenses art: her sheets upscaled x4 with Real-ESRGAN (scripts/scene/common/esr.py) before cropping.
+- Millie's orange streak standardised to the Home coin pose on every drawn Millie (scripts/scene/common/streak.py).
+- Standard hamster size = Home's; Log/Expenses hamsters scaled to match (eye spacing). Size option still open with her (A shrink only = this build; B zoom scenes out; C bigger Home).
+- Log: forage plants complete when empty (her own idle plant cell); Penny's mealworm redrawn and shown in front of the bowl (scripts/scene/log/worm.py).

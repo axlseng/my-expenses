@@ -2,7 +2,7 @@
 Home strip's size (1428x517), and take out the title text and the two hamsters (+ motion lines)."""
 import numpy as np, cv2
 from PIL import Image
-a = np.array(Image.open('/tmp/h3/out/exp-raw.png').convert('RGB')).astype(np.float32)
+a = np.array(Image.open('/tmp/e2/out/exp-raw.png').convert('RGB')).astype(np.float32)
 H, W = a.shape[:2]
 yy, xx = np.mgrid[:H, :W]
 
@@ -141,4 +141,4 @@ pk &= (a[..., 0] - a[..., 1] > 45) & (a[..., 0] > 170) & (a[..., 2] > 90)
 pk = cv2.dilate(pk.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
 for y, x in zip(*np.where(pk)):
     a[y, x] = orig[min(y + 70, 432), x]
-Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save('/tmp/h3/out/exp-bg-wip.png')
+Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save('/tmp/e2/out/exp-bg.png')

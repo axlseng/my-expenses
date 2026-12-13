@@ -48,3 +48,12 @@ pb=fur_mask(b,(grey|light)&~rimbody,extra=worm&~rimbody)&~rimbody
 out['penny-bowl']=(b,pb)
 for k,(b,m) in out.items():
     np.save(f'/tmp/l1/s/c-{k}.npy',m); show(m,b,f'/tmp/shots/l1-c-{k}.png')
+# Penny foraging (r1 c3)
+b=(1355,315,1500,405)
+pp=fur_mask(b,(grey|light)&~((S[...,1]>S[...,0]+5)&(sat>40))&boxm(1355,315,1500,405))
+hull=cv2.convexHull(np.argwhere(pp)[:,::-1].astype(np.int32)); H_=np.zeros(L.shape,np.uint8); cv2.fillPoly(H_,[hull],1)
+pp|=(H_>0)&(L>45)
+pp=ndi.binary_fill_holes(pp)
+out2={'penny-plants':(b,pp)}
+for k,(b,m) in out2.items():
+    np.save(f'/tmp/l1/s/c-{k}.npy',m); show(m,b,f'/tmp/shots/l1-c-{k}.png')

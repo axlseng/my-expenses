@@ -8,8 +8,10 @@ sys.path.insert(0,'/tmp/h5')
 OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/h5/sp/'
 import os; os.makedirs(OUT,exist_ok=True)
 S=np.array(Image.open('/tmp/h4/sheet.png').convert('RGB'))
-RAW=np.array(Image.open('/tmp/h5/out/exp-raw.png').convert('RGB')).astype(int)
-BG=np.array(Image.open('/tmp/h5/out/exp-bg.png').convert('RGB')).astype(int)
+RAW=np.array(Image.open('/tmp/e2/out/exp-raw.png').convert('RGB')).astype(int)
+BG=np.array(Image.open('/tmp/e2/out/exp-bg.png').convert('RGB')).astype(int)
+Image.MAX_IMAGE_PIXELS=None
+S4=np.array(Image.open('/tmp/up/exp-sheet-x4.png').convert('RGB'))
 boxes={}
 def save(name,rgb,alpha,x,y):
     ys,xs=np.where(alpha>0); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
@@ -61,7 +63,7 @@ def place(name,box,m,f,X0,Y0,ox,oy,grow=2):
     """box: sheet crop; m: mask in crop; map sheet (x,y)->(X0+(x-ox)*f, Y0+(y-oy)*f)"""
     x0,y0,x1,y1=box
     if grow: m=cv2.dilate(m.astype(np.uint8),np.ones((2*grow+1,2*grow+1),np.uint8))>0
-    c=S[y0:y1,x0:x1]
+    c=S4[y0*4:y1*4,x0*4:x1*4]
     W=round((x1-x0)*f); H=round((y1-y0)*f)
     rgb=np.array(Image.fromarray(c).resize((W,H),Image.LANCZOS))
     al=np.array(Image.fromarray((m*255).astype(np.uint8)).resize((W,H),Image.LANCZOS))

@@ -2816,10 +2816,7 @@ html[data-nav='fade']::view-transition-new(root) {
   .sand-flicks { display: none; }
 }
 
-/* Log foraging corner: title sits above the strip, like her picture */
-.scene.scene-log {
-  margin-top: 6px;
-}
+/* Log foraging corner (title on the strip, like Home and Expenses) */
 .scene-hamster.foraging img {
   transform-origin: 40% 100%;
   animation: scene-forage 0.55s steps(2, jump-none) infinite;
@@ -2839,4 +2836,10 @@ html[data-nav='fade']::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .scene-hamster.foraging img,
   .scene-hamster.eating img { animation: none; }
+}
+.scene-overlay {
+  pointer-events: none;
+}
+.scene-worm {
+  position: absolute;
 }

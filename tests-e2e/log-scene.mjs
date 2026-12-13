@@ -19,7 +19,8 @@ await page.click('nav >> text=Log');
 await page.waitForSelector('.scene-log'); await ready();
 const box = await page.locator('.scene-log').boundingBox();
 check(`same strip height as Home (${box.height.toFixed(1)} vs ${homeBox.height.toFixed(1)})`, Math.abs(box.height - homeBox.height) < 0.5 && Math.abs(box.width - 430) < 1);
-check('title above the strip', await page.$eval('.page-title', (t) => t.textContent === 'Log Expense' && t.getBoundingClientRect().bottom <= document.querySelector('.scene-log').getBoundingClientRect().top + 1));
+check('title is on the strip', (await page.$eval('.scene-log .scene-title', (e) => e.textContent)) === 'Log Expense');
+check(`strip starts where Home's does (${box.y.toFixed(1)} vs ${homeBox.y.toFixed(1)})`, Math.abs(box.y - homeBox.y) < 0.5);
 const states = [
   ['millie-bowl_penny-plants', { millie: 'log-bowl', penny: 'log-plants' }],
   ['millie-plants_penny-bowl', { millie: 'log-plants', penny: 'log-bowl' }],
@@ -28,11 +29,13 @@ const states = [
   ['both-elsewhere', { millie: 'home-coin', penny: 'exp-bath' }],
 ];
 for (const [name, p] of states) {
+  if (false) {}
   await page.evaluate((p) => window.__scene.set(p), p);
   await page.waitForTimeout(200); await ready();
   const shown = await page.$$eval('.scene-log [data-hamster]', (els) => els.map((e) => e.getAttribute('data-toy')).sort());
   const want = Object.entries(p).filter(([, t]) => t.startsWith('log-')).map(([h, t]) => `${h}-${t.slice(4)}`).sort();
   check(`${name}: shows ${JSON.stringify(want)}`, JSON.stringify(shown) === JSON.stringify(want));
+  if (p.penny === 'log-bowl') check('mealworm shows with Penny at the bowl', !!(await page.$('.scene-worm')));
   await page.screenshot({ path: `${out}/log-${name}.png`, clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 }
 await page.evaluate(() => window.__scene.set({ millie: 'log-bowl', penny: 'log-plants' }));

@@ -19,6 +19,7 @@ await page.click('nav >> text=Expenses');
 await page.waitForSelector('.scene-expenses'); await ready();
 const box = await page.locator('.scene-expenses').boundingBox();
 check(`same strip height as Home (${box.height.toFixed(1)} vs ${homeBox.height.toFixed(1)})`, Math.abs(box.height - homeBox.height) < 0.5 && Math.abs(box.width - 430) < 1);
+check(`strip starts where Home's does (${box.y.toFixed(1)} vs ${homeBox.y.toFixed(1)})`, Math.abs(box.y - homeBox.y) < 0.5);
 check('title is in the strip', (await page.$eval('.scene-title', (e) => e.textContent)) === 'Expenses');
 const states = [
   ['millie-jar_penny-bath', { millie: 'exp-jar', penny: 'exp-bath' }],

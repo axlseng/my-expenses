@@ -1,7 +1,7 @@
 import numpy as np, cv2
 from PIL import Image
 from scipy import ndimage as ndi
-R=np.array(Image.open('/tmp/l1/out/log-raw.png').convert('RGB')).astype(float)
+R=np.array(Image.open('/tmp/l1/out/log-raw-hd.png').convert('RGB')).astype(float)
 H,W=R.shape[:2]; L=R.mean(2); mx=R.max(2); mn=R.min(2); sat=mx-mn
 pm=np.load('/tmp/l1/s/penny.npy'); mm=np.load('/tmp/l1/s/millie.npy')
 yy,xx=np.mgrid[0:H,0:W]
@@ -58,4 +58,4 @@ lo=lines&~mh
 out[lo]=model[lo]
 soft=cv2.GaussianBlur(hole.astype(np.float32),(0,0),2.0)[...,None]
 out=soft*out+(1-soft)*R
-Image.fromarray(np.clip(out,0,255).astype(np.uint8)).save('/tmp/l1/out/log-bg.png')
+Image.fromarray(np.clip(out,0,255).astype(np.uint8)).save('/tmp/l2/out/bg0.png')

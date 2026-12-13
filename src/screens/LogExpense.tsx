@@ -170,7 +170,6 @@ export function LogExpense() {
 
   return (
     <main className="page">
-      <h1 className="page-title">Log Expense</h1>
       <LogScene />
 
       <div className="mode-select">
