@@ -2837,9 +2837,3 @@ html[data-nav='fade']::view-transition-new(root) {
   .scene-hamster.foraging img,
   .scene-hamster.eating img { animation: none; }
 }
-.scene-overlay {
-  pointer-events: none;
-}
-.scene-worm {
-  position: absolute;
-}

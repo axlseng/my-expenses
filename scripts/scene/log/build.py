@@ -4,14 +4,14 @@ from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0,'/tmp/st'); from streak import restreak, find_ear
 Image.MAX_IMAGE_PIXELS=None
-OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/l2/sp/'
+OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/l3/sp/'
 import os; os.makedirs(OUT,exist_ok=True)
 S4=np.array(Image.open('/tmp/up/log-sheet-x4.png').convert('RGB'))
 S=np.array(Image.open('/tmp/l1/sheet.png').convert('RGB'))
 R=np.array(Image.open('/tmp/l1/out/log-raw-hd.png').convert('RGB')).astype(float)
-B=np.array(Image.open('/tmp/l2/out/bg0.png').convert('RGB')).astype(float)
+B=np.array(Image.open('/tmp/l3/bg0b.png').convert('RGB')).astype(float)
 H,W=B.shape[:2]; yy,xx=np.mgrid[0:H,0:W]
-MILLIE_EYES=40.0; PENNY_EYES=36.0          # standard eye spacing (design px), matches Home's hamsters
+MILLIE_EYES=48.0; PENNY_EYES=43.2          # standard eye spacing (design px), matches Home's hamsters
 boxes={}
 def save(name,rgba,x,y):
     al=rgba[...,3]>0; ys,xs=np.where(al)
@@ -76,7 +76,7 @@ Pa=np.array(Image.fromarray((Pm*255).astype(np.uint8)).resize((pw,ph),Image.LANC
 PX,PY=4,488-ph
 Bp=B.copy(); reg=Bp[PY:PY+ph,PX:PX+pw]
 Bp[PY:PY+ph,PX:PX+pw]=Pa[...,None]*Prgb+(1-Pa[...,None])*reg
-Image.fromarray(np.clip(Bp,0,255).astype(np.uint8)).save('/tmp/l2/out/log-bg.png')
+Image.fromarray(np.clip(Bp,0,255).astype(np.uint8)).save('/tmp/l3/log-bg.png')
 # leaves in front of whoever forages: her plants' lower leaves
 fr=np.zeros((H,W),bool); fr[PY:PY+ph,PX:PX+pw]=Pa>0.5
 Pg=np.zeros((H,W,3)); Pg[PY:PY+ph,PX:PX+pw]=Prgb
@@ -134,10 +134,8 @@ mouth=my+0.42*d
 wr,wx,wy=worm([(mx-0.5*d,mouth+0.05*d),(mx-0.1*d,mouth+0.55*d),(mx+0.55*d,mouth+0.35*d),(mx+0.9*d,RIM+0.55*d)],0.36*d)
 save('penny-bowl-worm',wr,wx,wy)
 # bowl in front of whoever eats
-bowl=np.zeros((H,W),bool)
-for x in range(590,906):
-    if rim[x]<9999: bowl[rim[x]:472,x]=True
-bowl&=~((yy>455)&(((xx-748)/158.)**2+((yy-455)/17.)**2>1))
+bowl=np.zeros((H,W),bool); bx_,by_,bw_,bh_=map(int,open('/tmp/l3/bowlbox.txt').read().split())
+bowl[by_:by_+bh_,bx_:bx_+bw_]=np.load('/tmp/l3/bowlmask.npy')
 save('bowl-front',np.dstack([Bp,bowl*255]).astype(np.uint8),0,0)
 json.dump(boxes,open(OUT+'boxes.json','w'),indent=1)
 for k_,v in boxes.items(): print(k_,v)

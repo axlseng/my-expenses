@@ -213,3 +213,8 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Millie's orange streak standardised to the Home coin pose on every drawn Millie (scripts/scene/common/streak.py).
 - Standard hamster size = Home's; Log/Expenses hamsters scaled to match (eye spacing). Size option still open with her (A shrink only = this build; B zoom scenes out; C bigger Home).
 - Log: forage plants complete when empty (her own idle plant cell); Penny's mealworm redrawn and shown in front of the bowl (scripts/scene/log/worm.py).
+
+## v0.10.2 — Her review of v0.10.1 (14 Dec)
+- Expenses + Log hamsters 1.2x bigger than Home (her call: they looked small next to the toys). Eye spacing now 48 Millie / 43.2 Penny.
+- Log food bowl 0.8x (scripts/scene/log/shrink_bowl.py fills the uncovered wall/stump/bedding); Penny now sits up behind it holding her mealworm upright in both paws (penny_bowl.py; worm is part of her picture, no overlay).
+- Expenses drinking water reverted to the v0.9.2 look (scripts/scene/expenses/water.py).

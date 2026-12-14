@@ -25,21 +25,21 @@ const box = (b: Box, z?: number): CSSProperties => ({
 
 type Spot = 'bath' | 'jar' | 'bowl';
 const SPRITES: Record<`${HamsterId}-${Spot}`, Box> = {
-  'millie-bath': { x: 274.0, y: 262.8, w: 180, h: 100 },
-  'penny-bath': { x: 295.5, y: 255.0, w: 148, h: 92 },
-  'millie-jar': { x: 834.0, y: 250.0, w: 171, h: 120 },
-  'penny-jar': { x: 854.0, y: 318.7, w: 136, h: 97 },
-  'millie-bowl': { x: 1207.7, y: 297.8, w: 196, h: 129 },
-  'penny-bowl': { x: 1233.5, y: 301.7, w: 162, h: 123 },
+  'millie-bath': { x: 256.0, y: 242.8, w: 216, h: 120 },
+  'penny-bath': { x: 280.5, y: 236.0, w: 178, h: 111 },
+  'millie-jar': { x: 816.5, y: 226.0, w: 206, h: 144 },
+  'penny-jar': { x: 840.5, y: 298.7, w: 163, h: 117 },
+  'millie-bowl': { x: 1193.7, y: 271.8, w: 235, h: 155 },
+  'penny-bowl': { x: 1233.5, y: 276.7, w: 194, h: 148 },
 };
 /** Her little lines: white arcs over the sand bath, yellow lines at the jar and the bowl. */
 const LINES: Record<`${HamsterId}-${Spot}`, { src: string; box: Box }> = {
-  'millie-bath': { src: 'millie-bath-arcs', box: { x: 260.4, y: 261.3, w: 37, h: 28 } },
-  'penny-bath': { src: 'penny-bath-arcs', box: { x: 266.9, y: 235.2, w: 42, h: 33 } },
-  'millie-jar': { src: 'jar-lines', box: { x: 985, y: 196, w: 59, h: 58 } },
-  'penny-jar': { src: 'jar-lines', box: { x: 970, y: 264, w: 59, h: 58 } },
-  'millie-bowl': { src: 'millie-bowl-lines', box: { x: 1170.9, y: 317.6, w: 34, h: 32 } },
-  'penny-bowl': { src: 'penny-bowl-lines', box: { x: 1192.0, y: 303.0, w: 35, h: 36 } },
+  'millie-bath': { src: 'millie-bath-arcs', box: { x: 239.7, y: 241.0, w: 44, h: 33 } },
+  'penny-bath': { src: 'penny-bath-arcs', box: { x: 246.3, y: 212.9, w: 50, h: 39 } },
+  'millie-jar': { src: 'jar-lines', box: { x: 997, y: 172, w: 59, h: 58 } },
+  'penny-jar': { src: 'jar-lines', box: { x: 982, y: 244, w: 59, h: 58 } },
+  'millie-bowl': { src: 'millie-bowl-lines', box: { x: 1149.5, y: 295.8, w: 40, h: 39 } },
+  'penny-bowl': { src: 'penny-bowl-lines', box: { x: 1183.7, y: 278.7, w: 42, h: 44 } },
 };
 const MOVE: Record<Spot, string> = { bath: 'digging', jar: 'resting', bowl: 'licking' };
 const NAMES: Record<HamsterId, string> = { millie: 'Millie', penny: 'Penny' };

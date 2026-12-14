@@ -5,10 +5,10 @@ import { usePlacement, type HamsterId } from '../../services/scene';
  * Log tab scene: a foraging corner of the cage with forage plants, a food bowl and a cork bark hide.
  * Everything comes from Charlotte's reference sheet (upscaled x4 so it stays sharp): the strip, her idle
  * forage plants, Millie eating dehydrated tofu (from the strip) and her interaction pictures for the rest.
- * Millie and Penny are scaled to the same size as on Home and Expenses; Millie has the coin picture's streak;
- * Penny's mealworm is drawn in front of the bowl so it can be seen.
+ * Millie and Penny are a little bigger than on Home (she asked, to suit the toys); Millie has the coin picture's streak;
+ * The food bowl is a little smaller than in her sheet so Penny can be seen holding her mealworm upright.
  * Positions are in design pixels (1428 x 517), turned into percentages.
- * Built by scripts/scene/log/ (bg0.py, plants.py, build.py, worm.py -> boxes.json).
+ * Built by scripts/scene/log/ (bg0.py, shrink_bowl.py, plants.py, build.py, worm.py, penny_bowl.py -> boxes.json).
  */
 const W = 1428;
 const H = 517;
@@ -22,38 +22,29 @@ const box = (b: Box, z?: number): CSSProperties => ({
   height: `${(b.h / H) * 100}%`,
   zIndex: z,
 });
-/** b placed inside the box of `outer` (for things that hop with the hamster). */
-const inside = (b: Box, outer: Box): CSSProperties => ({
-  left: `${((b.x - outer.x) / outer.w) * 100}%`,
-  top: `${((b.y - outer.y) / outer.h) * 100}%`,
-  width: `${(b.w / outer.w) * 100}%`,
-  height: `${(b.h / outer.h) * 100}%`,
-});
 
 type Spot = 'plants' | 'bowl' | 'cork';
 const SPRITES: Record<`${HamsterId}-${Spot}`, Box> = {
-  'millie-plants': { x: 188.8, y: 321.4, w: 146, h: 126 },
-  'penny-plants': { x: 194.5, y: 351.6, w: 148, h: 96 },
-  'millie-bowl': { x: 710.8, y: 199.4, w: 158, h: 162 },
-  'penny-bowl': { x: 686.2, y: 238.4, w: 137, h: 79 },
-  'millie-cork': { x: 1117.4, y: 365.8, w: 128, h: 98 },
-  'penny-cork': { x: 1121.9, y: 387.1, w: 117, h: 76 },
+  'millie-plants': { x: 174.8, y: 297.1, w: 174, h: 150 },
+  'penny-plants': { x: 179.2, y: 332.1, w: 179, h: 116 },
+  'millie-bowl': { x: 702.6, y: 211.9, w: 190, h: 194 },
+  'penny-bowl': { x: 664.5, y: 228.5, w: 182, h: 126 },
+  'millie-cork': { x: 1105.4, y: 347.2, w: 152, h: 116 },
+  'penny-cork': { x: 1110.9, y: 371.5, w: 140, h: 92 },
 };
 /** Her little lines (Penny has none while she naps under the cork). */
 const LINES: Partial<Record<`${HamsterId}-${Spot}`, Box>> = {
-  'millie-plants': { x: 166.2, y: 312.4, w: 35, h: 37 },
-  'penny-plants': { x: 314.1, y: 323.8, w: 40, h: 29 },
-  'millie-bowl': { x: 689.3, y: 213.2, w: 29, h: 44 },
-  'penny-bowl': { x: 664.7, y: 246.5, w: 28, h: 34 },
-  'millie-cork': { x: 1086.3, y: 298.7, w: 48, h: 49 },
+  'millie-plants': { x: 147.7, y: 285.1, w: 41, h: 45 },
+  'penny-plants': { x: 322.8, y: 298.7, w: 49, h: 36 },
+  'millie-bowl': { x: 676.8, y: 228.4, w: 35, h: 53 },
+  'penny-bowl': { x: 646.6, y: 238.2, w: 34, h: 43 },
+  'millie-cork': { x: 1068.2, y: 266.6, w: 57, h: 58 },
 };
 /** Layers that stay in front of whoever is at that toy. */
 const FRONT: Partial<Record<Spot, Box>> = {
   plants: { x: 35.0, y: 434.0, w: 444, h: 41 },
-  bowl: { x: 592.0, y: 250.0, w: 310, h: 222 },
+  bowl: { x: 623.0, y: 341.0, w: 249, h: 142 },
 };
-/** Penny's mealworm, held in front of the bowl. */
-const WORM: Box = { x: 714.0, y: 291.0, w: 64, h: 43 };
 
 const MOVE: Record<Spot, string> = { plants: 'foraging', bowl: 'eating', cork: 'resting' };
 const NAMES: Record<HamsterId, string> = { millie: 'Millie', penny: 'Penny' };
@@ -85,11 +76,6 @@ export function LogScene() {
               </button>
             </div>
             {f && <img className="scene-front" src={`${A}${spot}-front.png`} alt="" style={box(f, 4)} />}
-            {key === 'penny-bowl' && (
-              <div className={`scene-slot scene-overlay ${hop}`} style={box(b, 5)}>
-                <img className="scene-worm" src={`${A}penny-bowl-worm.png`} alt="" style={inside(WORM, b)} />
-              </div>
-            )}
             {taps[who] > 0 && (
               <img
                 key={`heart-${who}-${taps[who]}`}

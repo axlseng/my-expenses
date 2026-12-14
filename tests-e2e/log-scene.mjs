@@ -35,7 +35,12 @@ for (const [name, p] of states) {
   const shown = await page.$$eval('.scene-log [data-hamster]', (els) => els.map((e) => e.getAttribute('data-toy')).sort());
   const want = Object.entries(p).filter(([, t]) => t.startsWith('log-')).map(([h, t]) => `${h}-${t.slice(4)}`).sort();
   check(`${name}: shows ${JSON.stringify(want)}`, JSON.stringify(shown) === JSON.stringify(want));
-  if (p.penny === 'log-bowl') check('mealworm shows with Penny at the bowl', !!(await page.$('.scene-worm')));
+  if (p.penny === 'log-bowl') {
+    // her mealworm and paws are part of her picture: most of her must stand clear above the bowl
+    const hb = await page.locator('[data-toy="penny-bowl"]').boundingBox();
+    const fb = await page.locator('.scene-front[src*="bowl-front"]').boundingBox();
+    check('Penny (with her mealworm) stands clear above the bowl', !!hb && !!fb && fb.y - hb.y > hb.height * 0.75);
+  }
   await page.screenshot({ path: `${out}/log-${name}.png`, clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 }
 await page.evaluate(() => window.__scene.set({ millie: 'log-bowl', penny: 'log-plants' }));
