@@ -5,10 +5,10 @@ import { usePlacement, type HamsterId } from '../../services/scene';
  * Log tab scene: a foraging corner of the cage with forage plants, a food bowl and a cork bark hide.
  * Everything comes from Charlotte's reference sheet (upscaled x4 so it stays sharp): the strip, her idle
  * forage plants, Millie eating dehydrated tofu (from the strip) and her interaction pictures for the rest.
- * Millie and Penny are a little bigger than on Home (she asked, to suit the toys); Millie has the coin picture's streak;
- * The food bowl is a little smaller than in her sheet so Penny can be seen holding her mealworm upright.
+ * Millie and Penny are bigger than on Home (sized to the toys like her pictures); Millie has the coin picture's streak.
+ * Sizes follow her interaction pictures: hamster vs bowl, cork and forage patch; Penny sits up to hold her mealworm upright.
  * Positions are in design pixels (1428 x 517), turned into percentages.
- * Built by scripts/scene/log/ (bg0.py, shrink_bowl.py, plants.py, build.py, worm.py, penny_bowl.py -> boxes.json).
+ * Built by scripts/scene/log/ (bg0.py, plants.py, build.py, worm.py, penny_bowl.py -> boxes.json).
  */
 const W = 1428;
 const H = 517;
@@ -25,25 +25,25 @@ const box = (b: Box, z?: number): CSSProperties => ({
 
 type Spot = 'plants' | 'bowl' | 'cork';
 const SPRITES: Record<`${HamsterId}-${Spot}`, Box> = {
-  'millie-plants': { x: 174.8, y: 297.1, w: 174, h: 150 },
-  'penny-plants': { x: 179.2, y: 332.1, w: 179, h: 116 },
-  'millie-bowl': { x: 702.6, y: 211.9, w: 190, h: 194 },
-  'penny-bowl': { x: 664.5, y: 228.5, w: 182, h: 126 },
-  'millie-cork': { x: 1105.4, y: 347.2, w: 152, h: 116 },
-  'penny-cork': { x: 1110.9, y: 371.5, w: 140, h: 92 },
+  'millie-plants': { x: 153.2, y: 260.1, w: 218, h: 188 },
+  'penny-plants': { x: 157.2, y: 303.9, w: 224, h: 144 },
+  'millie-bowl': { x: 690.2, y: 140.7, w: 237, h: 243 },
+  'penny-bowl': { x: 642.8, y: 166.7, w: 226, h: 158 },
+  'millie-cork': { x: 1087.1, y: 318.7, w: 190, h: 145 },
+  'penny-cork': { x: 1093.9, y: 349.1, w: 174, h: 115 },
 };
 /** Her little lines (Penny has none while she naps under the cork). */
 const LINES: Partial<Record<`${HamsterId}-${Spot}`, Box>> = {
-  'millie-plants': { x: 147.7, y: 285.1, w: 41, h: 45 },
-  'penny-plants': { x: 322.8, y: 298.7, w: 49, h: 36 },
-  'millie-bowl': { x: 676.8, y: 228.4, w: 35, h: 53 },
-  'penny-bowl': { x: 646.6, y: 238.2, w: 34, h: 43 },
-  'millie-cork': { x: 1068.2, y: 266.6, w: 57, h: 58 },
+  'millie-plants': { x: 119.4, y: 245.1, w: 50, h: 56 },
+  'penny-plants': { x: 336.7, y: 262.2, w: 61, h: 44 },
+  'millie-bowl': { x: 658.0, y: 161.2, w: 44, h: 67 },
+  'penny-bowl': { x: 620.5, y: 178.8, w: 43, h: 53 },
+  'millie-cork': { x: 1040.5, y: 218.1, w: 70, h: 72 },
 };
 /** Layers that stay in front of whoever is at that toy. */
 const FRONT: Partial<Record<Spot, Box>> = {
-  plants: { x: 35.0, y: 434.0, w: 444, h: 41 },
-  bowl: { x: 623.0, y: 341.0, w: 249, h: 142 },
+  plants: { x: 134.0, y: 454.0, w: 279, h: 26 },
+  bowl: { x: 597.0, y: 306.0, w: 305, h: 166 },
 };
 
 const MOVE: Record<Spot, string> = { plants: 'foraging', bowl: 'eating', cork: 'resting' };

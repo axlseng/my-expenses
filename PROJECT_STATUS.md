@@ -218,3 +218,8 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Expenses + Log hamsters 1.2x bigger than Home (her call: they looked small next to the toys). Eye spacing now 48 Millie / 43.2 Penny.
 - Log food bowl 0.8x (scripts/scene/log/shrink_bowl.py fills the uncovered wall/stump/bedding); Penny now sits up behind it holding her mealworm upright in both paws (penny_bowl.py; worm is part of her picture, no overlay).
 - Expenses drinking water reverted to the v0.9.2 look (scripts/scene/expenses/water.py).
+
+## v0.10.3 — Sizes follow her interaction pictures (15 Dec)
+- Hamsters on Expenses + Log now 1.5x Home size (eyes 60 Millie / 54 Penny) so hamster-vs-toy matches her cells (jar, bowl, bath, food bowl, cork).
+- Log: food bowl back to her original size (same look as her cell at this hamster size); forage plants now her idle patch at the cells' scale (FP 1.88) with Millie/Penny inside it like her pictures; old big plant cluster replaced by wall, stump and bedding (scripts/scene/log/build.py).
+- Penny still sits up holding her mealworm upright (penny_bowl.py, scaled with Z).

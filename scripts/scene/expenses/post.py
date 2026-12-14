@@ -4,7 +4,7 @@ from PIL import Image
 sys.path.insert(0,'/tmp/st'); from streak import restreak, find_ear
 I='/tmp/e2/sp0/'; O='/tmp/e2/sp/'
 bx=json.load(open(I+'boxes.json'))
-MILLIE_EYES=48.0; PENNY_EYES=43.2
+MILLIE_EYES=60.0; PENNY_EYES=54.0
 def eyes(rgba,lower=0.7):
     al=rgba[...,3]>0; H_,W_=al.shape
     inner=cv2.erode(al.astype(np.uint8),np.ones((7,7),np.uint8))>0
