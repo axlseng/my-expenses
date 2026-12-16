@@ -238,3 +238,5 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.11.3 — Streak runs from her right ear to her right eye (17 Dec)
 - Her correction: the streak goes from the (on-screen) right ear down to the right eye, not from the top middle of the head. streak2.paint_ear() paints along ear base -> just above the right eye.
+
+## v0.11.4 — Streak a touch wider, from the left side of her right ear to the right side of her right eye (17 Dec)

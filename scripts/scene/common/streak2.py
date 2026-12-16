@@ -86,12 +86,12 @@ def paint_ear(rgba,eye_l,eye_r,ear,strength=1.0,seed=3):
     eL=np.array(eye_l,float); eR=np.array(eye_r,float); d=np.linalg.norm(eR-eL)
     ear=np.array(ear,float)
     v=eR-ear; up=np.array([0,-1.0])
-    A=ear+v*0.22                                  # just inside the ear's base
-    Bp=eR+up*d*0.13+np.array([d*0.06,0])          # just above the eye
-    mid=(A+Bp)/2+np.array([d*0.06,0])
+    A=ear+np.array([-0.20*d,0.16*d])               # left side of the right ear's base
+    Bp=eR+np.array([0.20*d,-0.06*d])               # right side of the right eye          # just above the eye
+    mid=(A+Bp)/2+np.array([-d*0.04,0])
     t=np.linspace(0,1,80)[:,None]
     path=(1-t)**2*A+2*(1-t)*t*mid+t**2*Bp
-    wid=(0.27*(1-t[:,0])+0.13*t[:,0])*d
+    wid=(0.30*(1-t[:,0])+0.15*t[:,0])*d
     dist=np.full((H,W),1e9); wsel=np.ones((H,W)); along=np.zeros((H,W))
     for p,w,tt in zip(path,wid,t[:,0]):
         dd=np.hypot(xx-p[0],yy-p[1])
