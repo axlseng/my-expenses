@@ -235,3 +235,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.11.2 — Millie's streak from her real photos (17 Dec)
 - New streak (scripts/scene/common/streak2.py, apply.py): soft light-apricot fur from the crown between her ears, down past her left ear (viewer's right) to just above that eye; old tan patches colour-corrected back to cream (Lab). Applied to every drawn Millie except the side-on wheel sprite (already ear-to-eye).
+
+## v0.11.3 — Streak runs from her right ear to her right eye (17 Dec)
+- Her correction: the streak goes from the (on-screen) right ear down to the right eye, not from the top middle of the head. streak2.paint_ear() paints along ear base -> just above the right eye.

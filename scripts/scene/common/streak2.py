@@ -79,3 +79,34 @@ def paint(rgba,eye_l,eye_r,strength=1.0,seed=3):
     return out
 def restreak2(rgba,eye_l,eye_r,**kw):
     return paint(remove_old(rgba,eye_l,eye_r),eye_l,eye_r,**kw)
+
+def paint_ear(rgba,eye_l,eye_r,ear,strength=1.0,seed=3):
+    """Streak from the base of her right ear (on screen) down to just above her right eye."""
+    rgb,al,hsv,L,inner,pink=masks(rgba); H,W=al.shape; yy,xx=np.mgrid[0:H,0:W]
+    eL=np.array(eye_l,float); eR=np.array(eye_r,float); d=np.linalg.norm(eR-eL)
+    ear=np.array(ear,float)
+    v=eR-ear; up=np.array([0,-1.0])
+    A=ear+v*0.22                                  # just inside the ear's base
+    Bp=eR+up*d*0.13+np.array([d*0.06,0])          # just above the eye
+    mid=(A+Bp)/2+np.array([d*0.06,0])
+    t=np.linspace(0,1,80)[:,None]
+    path=(1-t)**2*A+2*(1-t)*t*mid+t**2*Bp
+    wid=(0.27*(1-t[:,0])+0.13*t[:,0])*d
+    dist=np.full((H,W),1e9); wsel=np.ones((H,W)); along=np.zeros((H,W))
+    for p,w,tt in zip(path,wid,t[:,0]):
+        dd=np.hypot(xx-p[0],yy-p[1])
+        better=dd/w<dist/wsel
+        dist=np.where(better,dd,dist); wsel=np.where(better,w,wsel); along=np.where(better,tt,along)
+    a=np.clip(1.15-dist/wsel,0,1)**1.3
+    a*=np.clip(1-np.clip(along-0.9,0,1)*6,0,1)
+    rng=np.random.default_rng(seed); nz=rng.random((H,W)).astype(np.float32)
+    ang=np.degrees(np.arctan2(-(Bp-A)[1],(Bp-A)[0]))
+    kl=int(max(5,d*0.3))|1; ker=np.zeros((kl,kl),np.float32); ker[kl//2,:]=1
+    M=cv2.getRotationMatrix2D((kl/2-0.5,kl/2-0.5),ang,1.0); ker=cv2.warpAffine(ker,M,(kl,kl)); ker/=ker.sum()
+    tex=cv2.filter2D(cv2.GaussianBlur(nz,(0,0),max(1,d*0.015)),-1,ker); tex=(tex-tex.mean())/(tex.std()+1e-6)
+    a*=np.clip(0.82+0.18*tex,0.5,1.15)
+    ok=cv2.GaussianBlur((inner&~pink&(L>135)).astype(np.float32),(0,0),0.7)
+    a=np.clip(a,0,1)*ok*strength
+    f=rgb.astype(float); out=rgba.copy()
+    out[...,:3]=np.clip(f*(1-a[...,None])+f*np.array([0.96,0.74,0.52])*a[...,None],0,255).astype(np.uint8)
+    return out
