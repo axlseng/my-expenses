@@ -41,6 +41,11 @@ const LINES: Record<`${HamsterId}-${Spot}`, { src: string; box: Box }> = {
   'millie-bowl': { src: 'millie-bowl-lines', box: { x: 1112.5, y: 263.0, w: 50, h: 49 } },
   'penny-bowl': { src: 'penny-bowl-lines', box: { x: 1156.2, y: 242.2, w: 53, h: 55 } },
 };
+/** The water bowl's walls and near rim, in front of whoever drinks (they lean in from behind it). */
+const BOWL_FRONT: Record<HamsterId, Box> = {
+  millie: { x: 1130, y: 372, w: 223, h: 110 },
+  penny: { x: 1130, y: 372, w: 223, h: 110 },
+};
 const MOVE: Record<Spot, string> = { bath: 'digging', jar: 'resting', bowl: 'licking' };
 const NAMES: Record<HamsterId, string> = { millie: 'Millie', penny: 'Penny' };
 
@@ -85,6 +90,7 @@ export function ExpensesScene() {
                 <img src={`${A}${key}.png`} alt="" draggable={false} />
               </button>
             </div>
+            {spot === 'bowl' && <img className="scene-front" src={`${A}${who}-bowl-front.png`} alt="" style={box(BOWL_FRONT[who], 4)} />}
             {taps[who] > 0 && (
               <img
                 key={`heart-${who}-${taps[who]}`}

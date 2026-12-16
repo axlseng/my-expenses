@@ -229,3 +229,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Title + her gear on the strip; same height/start as the other tabs. Her picture was narrower than the strip, so soil, grass and some of her flowers continue left/right (compose.py).
 - Sleepers breathe slowly, her zzz bob; tap = a puff of zzz floating up. Millie gets the coin streak (sprites.py).
 - Scripts scripts/scene/settings/; e2e tests-e2e/settings-scene.mjs (15 PASS).
+
+## v0.11.1 — Expenses water bowl in front of the drinker (16 Dec)
+- Her note: body overlapped the bowl and looked unreal. Now the bowl's walls and near rim (millie-/penny-bowl-front.png) sit in front, so they drink from behind it with only the head over the rim; rim edge rounded and outlined where it crosses the chest (scripts/scene/expenses/bowl_front.py).
