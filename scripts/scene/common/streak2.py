@@ -88,7 +88,7 @@ def paint_ear(rgba,eye_l,eye_r,ear,strength=1.0,seed=3):
     v=eR-ear; up=np.array([0,-1.0])
     A=ear+np.array([-0.20*d,0.16*d])               # left side of the right ear's base
     Bp=eR+np.array([0.20*d,-0.06*d])               # right side of the right eye          # just above the eye
-    mid=(A+Bp)/2+np.array([-d*0.04,0])
+    mid=(A+Bp)/2+np.array([-d*0.32,-d*0.12])     # bows out toward her forehead, following the head's curve
     t=np.linspace(0,1,80)[:,None]
     path=(1-t)**2*A+2*(1-t)*t*mid+t**2*Bp
     wid=(0.30*(1-t[:,0])+0.15*t[:,0])*d
@@ -97,7 +97,13 @@ def paint_ear(rgba,eye_l,eye_r,ear,strength=1.0,seed=3):
         dd=np.hypot(xx-p[0],yy-p[1])
         better=dd/w<dist/wsel
         dist=np.where(better,dd,dist); wsel=np.where(better,w,wsel); along=np.where(better,tt,along)
-    a=np.clip(1.15-dist/wsel,0,1)**1.3
+    # uneven, furry edges: width wobbles along the streak, edge broken up by fine noise
+    rng0=np.random.default_rng(seed+1)
+    wob=np.interp(along,np.linspace(0,1,7),1+0.22*rng0.standard_normal(7))
+    en=cv2.GaussianBlur(rng0.random((H,W)).astype(np.float32),(0,0),max(1.0,d*0.04)); en=(en-en.mean())/(en.std()+1e-6)
+    r=dist/(wsel*wob)+0.12*en
+    a=np.clip(1.25-r,0,1)**1.1
+    a=cv2.GaussianBlur(a.astype(np.float32),(0,0),max(0.8,d*0.02))
     a*=np.clip(1-np.clip(along-0.9,0,1)*6,0,1)
     rng=np.random.default_rng(seed); nz=rng.random((H,W)).astype(np.float32)
     ang=np.degrees(np.arctan2(-(Bp-A)[1],(Bp-A)[0]))
