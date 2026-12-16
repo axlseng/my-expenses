@@ -232,3 +232,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.11.1 — Expenses water bowl in front of the drinker (16 Dec)
 - Her note: body overlapped the bowl and looked unreal. Now the bowl's walls and near rim (millie-/penny-bowl-front.png) sit in front, so they drink from behind it with only the head over the rim; rim edge rounded and outlined where it crosses the chest (scripts/scene/expenses/bowl_front.py).
+
+## v0.11.2 — Millie's streak from her real photos (17 Dec)
+- New streak (scripts/scene/common/streak2.py, apply.py): soft light-apricot fur from the crown between her ears, down past her left ear (viewer's right) to just above that eye; old tan patches colour-corrected back to cream (Lab). Applied to every drawn Millie except the side-on wheel sprite (already ear-to-eye).
