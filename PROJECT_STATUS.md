@@ -223,3 +223,9 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 - Hamsters on Expenses + Log now 1.5x Home size (eyes 60 Millie / 54 Penny) so hamster-vs-toy matches her cells (jar, bowl, bath, food bowl, cork).
 - Log: food bowl back to her original size (same look as her cell at this hamster size); forage plants now her idle patch at the cells' scale (FP 1.88) with Millie/Penny inside it like her pictures; old big plant cluster replaced by wall, stump and bedding (scripts/scene/log/build.py).
 - Penny still sits up holding her mealworm upright (penny_bowl.py, scaled with Z).
+
+## v0.11.0 — Settings tab underground burrows (16 Dec)
+- From her Settings sheet (x4 sharpened): two burrows, Millie's (bigger, left) and Penny's. Toys set-millie / set-penny are owner-only (Toy.only), so each hamster only sleeps in her own burrow; shuffle respects it (unit test).
+- Title + her gear on the strip; same height/start as the other tabs. Her picture was narrower than the strip, so soil, grass and some of her flowers continue left/right (compose.py).
+- Sleepers breathe slowly, her zzz bob; tap = a puff of zzz floating up. Millie gets the coin streak (sprites.py).
+- Scripts scripts/scene/settings/; e2e tests-e2e/settings-scene.mjs (15 PASS).

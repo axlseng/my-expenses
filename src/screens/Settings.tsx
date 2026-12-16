@@ -1,5 +1,6 @@
 import { ChevronRight, CardIcon, DatabaseIcon, RepeatIcon, StarIcon, TagIcon } from '../components/icons';
 import { navigate } from '../router';
+import { SettingsScene } from '../components/scene/SettingsScene';
 
 const ITEMS = [
   { to: '/settings/categories', title: 'Manage Categories', desc: 'Add, edit and reorder categories', Icon: TagIcon },
@@ -11,9 +12,7 @@ const ITEMS = [
 export function Settings() {
   return (
     <main className="page">
-      <h1 className="page-title" style={{ marginBottom: 18 }}>
-        Settings
-      </h1>
+      <SettingsScene />
       <div className="group">
         {ITEMS.map(({ to, title, desc, Icon }) => (
           <button key={to} type="button" className="group-item" onClick={() => navigate(to)}>

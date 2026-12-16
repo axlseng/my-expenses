@@ -3,8 +3,8 @@
  * app is opened they move to new random toys. They never share a toy, and they are always at
  * some toy so she can go and find them. Switching tabs never moves them.
  * Home has the shelf (wheel, coin, hideout); Expenses has the cage corner (sand bath, coco peat
- * jar, water bowl); Log has the foraging corner (forage plants, food bowl, cork bark).
- * Settings toys get added to TOYS later.
+ * jar, water bowl); Log has the foraging corner (forage plants, food bowl, cork bark); Settings has
+ * two burrows, one for each hamster (Millie's is the bigger one), that only their owner sleeps in.
  */
 import { createStore, useStore } from '../ui/store';
 
@@ -13,6 +13,8 @@ export type Tab = 'home' | 'expenses' | 'log' | 'settings';
 export interface Toy {
   id: string;
   tab: Tab;
+  /** Only this hamster uses it (their own burrow). */
+  only?: HamsterId;
 }
 export const HAMSTERS: HamsterId[] = ['millie', 'penny'];
 export const TOYS: Toy[] = [
@@ -25,17 +27,21 @@ export const TOYS: Toy[] = [
   { id: 'log-plants', tab: 'log' },
   { id: 'log-bowl', tab: 'log' },
   { id: 'log-cork', tab: 'log' },
+  { id: 'set-millie', tab: 'settings', only: 'millie' },
+  { id: 'set-penny', tab: 'settings', only: 'penny' },
 ];
 export type Placement = Record<HamsterId, string>;
 
-/** Picks a different random toy for each hamster. */
+/** Picks a different random toy for each hamster (a burrow only for its own hamster). */
 export function shuffle(rand: () => number = Math.random, toys: Toy[] = TOYS): Placement {
-  const pool = toys.map((t) => t.id);
+  let pool = toys.slice();
   const out = {} as Placement;
   for (const h of HAMSTERS) {
-    const i = Math.min(pool.length - 1, Math.floor(rand() * pool.length));
-    out[h] = pool[i]!;
-    pool.splice(i, 1);
+    const mine = pool.filter((t) => !t.only || t.only === h);
+    const i = Math.min(mine.length - 1, Math.floor(rand() * mine.length));
+    const pick = mine[i]!;
+    out[h] = pick.id;
+    pool = pool.filter((t) => t !== pick);
   }
   return out;
 }

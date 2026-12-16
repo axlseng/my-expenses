@@ -2837,3 +2837,41 @@ html[data-nav='fade']::view-transition-new(root) {
   .scene-hamster.foraging img,
   .scene-hamster.eating img { animation: none; }
 }
+/* Settings burrows: sleepers breathe slowly, zzz bob; a tap sends a puff of zzz up */
+.scene-title-gear {
+  height: 0.9em;
+  width: auto;
+  margin-right: 0.28em;
+  vertical-align: -0.1em;
+}
+.scene-settings + .group {
+  margin-top: 14px;
+}
+.scene-hamster.sleeping img {
+  transform-origin: 50% 100%;
+  animation: scene-breathe 3.2s ease-in-out infinite;
+}
+.scene-zzz {
+  position: absolute;
+  pointer-events: none;
+  animation: scene-zzz-bob 2.6s ease-in-out infinite;
+}
+.scene-zzz-pop {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  animation: scene-zzz-pop 1.6s ease-out forwards;
+}
+@keyframes scene-zzz-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.85; }
+  50% { transform: translateY(-8%); opacity: 1; }
+}
+@keyframes scene-zzz-pop {
+  0% { opacity: 0; transform: translate(0, 25%) scale(0.6); }
+  20% { opacity: 1; transform: translate(4%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(30%, -120%) scale(1.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-hamster.sleeping img,
+  .scene-zzz { animation: none; }
+}

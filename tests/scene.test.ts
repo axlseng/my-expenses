@@ -16,7 +16,15 @@ describe('hamster scene shuffle', () => {
       const p = shuffle();
       for (const h of HAMSTERS) seen.add(`${h}:${p[h]}`);
     }
-    expect(seen.size).toBe(HAMSTERS.length * TOYS.length);
+    const reachable = HAMSTERS.reduce((n, h) => n + TOYS.filter((t) => !t.only || t.only === h).length, 0);
+    expect(seen.size).toBe(reachable);
+  });
+  it('only ever puts a hamster in its own burrow', () => {
+    for (let i = 0; i < 500; i++) {
+      const p = shuffle();
+      expect(p.millie).not.toBe('set-penny');
+      expect(p.penny).not.toBe('set-millie');
+    }
   });
   it('handles edge random values', () => {
     const p = shuffle(() => 0.999999);
