@@ -242,3 +242,5 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 ## v0.11.4 — Streak a touch wider, from the left side of her right ear to the right side of her right eye (17 Dec)
 
 ## v0.11.5 — Streak curves around her head with soft, uneven fur edges (17 Dec)
+
+## v0.11.6 — Streak ends pinned per picture: left edge of right ear (low) to right edge of right eye (streak2.anchors/paint_ends) (17 Dec)

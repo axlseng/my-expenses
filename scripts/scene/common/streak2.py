@@ -116,3 +116,49 @@ def paint_ear(rgba,eye_l,eye_r,ear,strength=1.0,seed=3):
     f=rgb.astype(float); out=rgba.copy()
     out[...,:3]=np.clip(f*(1-a[...,None])+f*np.array([0.96,0.74,0.52])*a[...,None],0,255).astype(np.uint8)
     return out
+
+def anchors(rgba,eye_r):
+    """Exact ends of the streak on this picture: the left edge of her right ear (low on the ear) and the right edge
+    of her right eye."""
+    rgb,al,hsv,L,inner,pink=masks(rgba); H,W=al.shape; yy,xx=np.mgrid[0:H,0:W]
+    ex,ey=eye_r
+    pm=pink&(hsv[...,2]>140)&(yy<ey-4)&(xx>ex-25)
+    n,lab,st,cen=cv2.connectedComponentsWithStats(pm.astype(np.uint8),8)
+    i=1+int(np.argmax(st[1:,4])); comp=lab==i
+    ys,xs=np.where(comp); y0,y1=ys.min(),ys.max()
+    yb=int(y0+0.72*(y1-y0)); row=np.where(comp[yb])[0]
+    start=(float(row.min())-1.0,float(yb))
+    dark=(L<90)|((rgb[...,0].astype(int)>100)&(rgb[...,1]<60))
+    dark&=(np.hypot(xx-ex,yy-ey)<18)
+    n,lab,st,cen=cv2.connectedComponentsWithStats(dark.astype(np.uint8),8)
+    j=1+int(np.argmax(st[1:,4])); ys,xs=np.where(lab==j)
+    end=(float(xs.max())+1.0,float(ys.mean()))
+    return start,end
+def paint_ends(rgba,eye_l,eye_r,start,end,strength=1.0,seed=3):
+    rgb,al,hsv,L,inner,pink=masks(rgba); H,W=al.shape; yy,xx=np.mgrid[0:H,0:W]
+    d=np.linalg.norm(np.array(eye_r,float)-np.array(eye_l,float))
+    A=np.array(start,float); Bp=np.array(end,float)
+    mid=(A+Bp)/2+np.array([-d*0.22,-d*0.08])
+    t=np.linspace(0,1,90)[:,None]
+    path=(1-t)**2*A+2*(1-t)*t*mid+t**2*Bp
+    wid=(0.30*(1-t[:,0])+0.15*t[:,0])*d
+    dist=np.full((H,W),1e9); wsel=np.ones((H,W)); along=np.zeros((H,W))
+    for p,w,tt in zip(path,wid,t[:,0]):
+        dd=np.hypot(xx-p[0],yy-p[1]); better=dd/w<dist/wsel
+        dist=np.where(better,dd,dist); wsel=np.where(better,w,wsel); along=np.where(better,tt,along)
+    rng0=np.random.default_rng(seed+1)
+    wob=np.interp(along,np.linspace(0,1,7),1+0.18*rng0.standard_normal(7))
+    en=cv2.GaussianBlur(rng0.random((H,W)).astype(np.float32),(0,0),max(1.0,d*0.04)); en=(en-en.mean())/(en.std()+1e-6)
+    a=np.clip(1.25-(dist/(wsel*wob)+0.12*en),0,1)**1.1
+    a=cv2.GaussianBlur(a.astype(np.float32),(0,0),max(0.8,d*0.02))
+    nz=rng0.random((H,W)).astype(np.float32)
+    ang=np.degrees(np.arctan2(-(Bp-A)[1],(Bp-A)[0]))
+    kl=int(max(5,d*0.3))|1; ker=np.zeros((kl,kl),np.float32); ker[kl//2,:]=1
+    M=cv2.getRotationMatrix2D((kl/2-0.5,kl/2-0.5),ang,1.0); ker=cv2.warpAffine(ker,M,(kl,kl)); ker/=ker.sum()
+    tex=cv2.filter2D(cv2.GaussianBlur(nz,(0,0),max(1,d*0.015)),-1,ker); tex=(tex-tex.mean())/(tex.std()+1e-6)
+    a*=np.clip(0.82+0.18*tex,0.5,1.15)
+    ok=cv2.GaussianBlur((inner&~pink&(L>120)).astype(np.float32),(0,0),0.7)
+    a=np.clip(a,0,1)*ok*strength
+    f=rgb.astype(float); out=rgba.copy()
+    out[...,:3]=np.clip(f*(1-a[...,None])+f*np.array([0.96,0.74,0.52])*a[...,None],0,255).astype(np.uint8)
+    return out
