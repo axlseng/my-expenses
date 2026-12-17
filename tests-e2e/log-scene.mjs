@@ -47,9 +47,9 @@ await page.evaluate(() => window.__scene.set({ millie: 'log-bowl', penny: 'log-p
 await page.waitForTimeout(150);
 await page.click('[data-hamster="penny"]'); await page.waitForTimeout(120);
 check('tap: heart', !!(await page.$('.scene-heart')));
-check('tap: hop', await page.$eval('[data-hamster="penny"]', (b) => /hop-/.test(b.parentElement.className)));
 await page.click('[data-hamster="millie"]'); await page.waitForTimeout(120);
 check('bowl hamster can be tapped', (await page.$$('.scene-heart')).length >= 2);
+check('tap: bowl hamster hops (the bouquet picture stays still)', await page.$eval('[data-hamster="millie"]', (b) => /hop-/.test(b.parentElement.className)));
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/log-full.png` });
 check('form below the strip', await page.$eval('.mode-select', (s) => s.getBoundingClientRect().top >= document.querySelector('.scene-log').getBoundingClientRect().bottom - 1));

@@ -2,7 +2,7 @@
 import sys, os, json, numpy as np, cv2
 from PIL import Image
 sys.path.insert(0,'/tmp/l2'); from worm import worm
-SP=sys.argv[1] if len(sys.argv)>1 else '/tmp/l4/sp/'
+SP=sys.argv[1] if len(sys.argv)>1 else '/tmp/l5/sp/'
 bx=json.load(open(SP+'boxes.json')); b=bx['penny-bowl']; RIMY=int(os.environ.get('RIMY','307'))
 a=np.array(Image.open(SP+'penny-bowl.png').convert('RGBA')).astype(float)
 h,w=a.shape[:2]
