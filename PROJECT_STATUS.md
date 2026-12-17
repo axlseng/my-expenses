@@ -248,3 +248,6 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 ## v0.12.0 — Log bouquet from her screenshot + smaller food bowl (17 Dec)
 - Forage plants replaced by her bouquet (lilies, baby's breath, peonies; baby pink, baby blue, white), taken from her own screenshot (x4 sharpened): empty state from her 3rd panel, Penny-in-bouquet and Millie-in-bouquet from her 1st/2nd panels (whole picture, static; only the hamster area is tappable -> heart, no hop there).
 - Food bowl 0.85x (shrink_bowl.py), Penny/Millie at the bowl re-placed; Millie sprites carry the v0.11.6 streak.
+
+## v0.12.1 — Penny eats her mealworm more realistically (17 Dec)
+- At the Log food bowl, Penny now has short furry forearms rising from her chest, pink palms with three small fingers (tiny pale claws) curled round the front of the worm, a small mouth with two little incisors biting the worm's tip, and slightly plump chewing cheeks (scripts/scene/log/penny_eat.py).
