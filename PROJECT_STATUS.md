@@ -251,3 +251,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 
 ## v0.12.1 — Penny eats her mealworm more realistically (17 Dec)
 - At the Log food bowl, Penny now has short furry forearms rising from her chest, pink palms with three small fingers (tiny pale claws) curled round the front of the worm, a small mouth with two little incisors biting the worm's tip, and slightly plump chewing cheeks (scripts/scene/log/penny_eat.py).
+
+## v0.12.2 — Penny at the bowl taken straight from her picture + smaller food bowl (17 Dec)
+- Her ask: make Penny eating the mealworm look exactly like her picture. Penny (smile, pink paws, upright mealworm) and her yellow lines are now cut from that picture (scripts/scene/log/cut_penny.py, place_penny.py), sized to the standard Log hamster (eye spacing 54) and set at her picture's spot behind the far rim. Her body runs on behind the bowl so a hop never shows a cut edge. (v0.12.1's hand-drawn paws are replaced.)
+- Food bowl 0.85x -> 0.72x of the original (shrink_bowl.py 0.72, then ring.py refills only the ring it uncovers on the finished background). Millie at the bowl and her lines moved down 23 design px with the rim.

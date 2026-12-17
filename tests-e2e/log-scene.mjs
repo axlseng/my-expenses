@@ -36,10 +36,10 @@ for (const [name, p] of states) {
   const want = Object.entries(p).filter(([, t]) => t.startsWith('log-')).map(([h, t]) => `${h}-${t.slice(4)}`).sort();
   check(`${name}: shows ${JSON.stringify(want)}`, JSON.stringify(shown) === JSON.stringify(want));
   if (p.penny === 'log-bowl') {
-    // her mealworm and paws are part of her picture: most of her must stand clear above the bowl
+    // her mealworm and paws are part of her picture (v0.12.2: cut from her own picture, body runs on behind the bowl so a hop shows no cut edge): most of her must stand clear above the bowl
     const hb = await page.locator('[data-toy="penny-bowl"]').boundingBox();
     const fb = await page.locator('.scene-front[src*="bowl-front"]').boundingBox();
-    check('Penny (with her mealworm) stands clear above the bowl', !!hb && !!fb && fb.y - hb.y > hb.height * 0.75);
+    check('Penny (with her mealworm) stands clear above the bowl', !!hb && !!fb && fb.y - hb.y > hb.height * 0.65);
   }
   await page.screenshot({ path: `${out}/log-${name}.png`, clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 }

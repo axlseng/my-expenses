@@ -28,8 +28,8 @@ type Spot = 'plants' | 'bowl' | 'cork';
 const SPRITES: Record<`${HamsterId}-${Spot}`, Box> = {
   'millie-plants': { x: 0, y: 101, w: 548, h: 416 },
   'penny-plants': { x: 0, y: 101, w: 548, h: 416 },
-  'millie-bowl': { x: 690.2, y: 167.7, w: 237, h: 243 },
-  'penny-bowl': { x: 642.8, y: 190.7, w: 226, h: 158 },
+  'millie-bowl': { x: 690.2, y: 190.7, w: 237, h: 243 },
+  'penny-bowl': { x: 670.2, y: 222.7, w: 194, h: 190 },
   'millie-cork': { x: 1087.1, y: 318.7, w: 190, h: 145 },
   'penny-cork': { x: 1093.9, y: 349.1, w: 174, h: 115 },
 };
@@ -41,13 +41,13 @@ const HIT: Partial<Record<`${HamsterId}-${Spot}`, Box>> = {
 };
 /** Her little lines (none at the bouquet, none for Penny napping under the cork). */
 const LINES: Partial<Record<`${HamsterId}-${Spot}`, Box>> = {
-  'millie-bowl': { x: 658.0, y: 188.2, w: 44, h: 67 },
-  'penny-bowl': { x: 620.5, y: 202.8, w: 43, h: 53 },
+  'millie-bowl': { x: 658.0, y: 211.2, w: 44, h: 67 },
+  'penny-bowl': { x: 623.5, y: 231.1, w: 41, h: 50 },
   'millie-cork': { x: 1040.5, y: 218.1, w: 70, h: 72 },
 };
 /** Layers that stay in front of whoever is at that toy. */
 const FRONT: Partial<Record<Spot, Box>> = {
-  bowl: { x: 615.0, y: 332.0, w: 265, h: 151 },
+  bowl: { x: 635.0, y: 355.0, w: 224, h: 128 },
 };
 
 const MOVE: Record<Spot, string> = { plants: 'foraging', bowl: 'eating', cork: 'resting' };
