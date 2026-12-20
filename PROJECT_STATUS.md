@@ -255,3 +255,7 @@ Automated = runs here (unit tests in a fake database, browser tests in mobile-si
 ## v0.12.2 — Penny at the bowl taken straight from her picture + smaller food bowl (17 Dec)
 - Her ask: make Penny eating the mealworm look exactly like her picture. Penny (smile, pink paws, upright mealworm) and her yellow lines are now cut from that picture (scripts/scene/log/cut_penny.py, place_penny.py), sized to the standard Log hamster (eye spacing 54) and set at her picture's spot behind the far rim. Her body runs on behind the bowl so a hop never shows a cut edge. (v0.12.1's hand-drawn paws are replaced.)
 - Food bowl 0.85x -> 0.72x of the original (shrink_bowl.py 0.72, then ring.py refills only the ring it uncovers on the finished background). Millie at the bowl and her lines moved down 23 design px with the rim.
+
+## v0.13.0 — New app icon from her drawing (20 Dec)
+- Icon = her drawing of Penny, her poodle and Millie on watercolour paper (scripts/icon/make_icons.py, square crop around the three; maskable icon uses a wider crop for Android's safe circle; signature never in the crop). Replaces the v0.7.0 pixel Millie icon (scripts/hamster/ kept for history).
+- iPhone keeps the icon from when the app was added, so she needs a new Home Screen icon: backup -> add new icon -> restore into it -> check -> only then remove the old icon.
